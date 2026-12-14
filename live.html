@@ -34,7 +34,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { background-color: var(--bg-color); color: var(--text-primary); transition: 0.3s; line-height: 1.6; }
 
-    /* Sticky Header متناسق مع الموقع */
     header {
       position: sticky; top: 0; z-index: 100;
       background: var(--surface-color);
@@ -53,6 +52,25 @@
 
     .container { max-width: 760px; margin: 30px auto; padding: 0 16px; }
 
+    /* لوحة تحكم المشرف */
+    .admin-panel {
+      display: none;
+      background: var(--surface-color); border: 2px solid var(--accent);
+      padding: 20px; border-radius: 16px; margin-bottom: 24px;
+    }
+    body.admin-active .admin-panel { display: block; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    @media (max-width: 550px) { .admin-grid { grid-template-columns: 1fr; } }
+
+    /* شاشة القفل عند إغلاق البث */
+    .locked-screen {
+      text-align: center; background: var(--surface-color);
+      border: 1px solid var(--border-color); padding: 48px 24px; border-radius: 16px;
+    }
+    .locked-icon { font-size: 3rem; margin-bottom: 12px; }
+
+    /* محتوى اللايف النشط */
+    .live-content { display: none; }
     .hero-banner {
       text-align: center; margin-bottom: 24px;
       background: var(--surface-color); padding: 24px; border-radius: 16px;
@@ -71,12 +89,13 @@
       border: 1px solid var(--border-color); margin-bottom: 24px;
     }
     textarea {
-      width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border-color);
-      background: var(--bg-color); color: var(--text-primary); font-size: 1rem; resize: vertical; margin-bottom: 12px;
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-color); color: var(--text-primary); font-size: 1rem; margin-bottom: 12px; resize: vertical;
     }
     textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
     .btn-primary {
-      width: 100%; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem;
+      width: 100%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.95rem;
       border: none; padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.2s;
     }
     .btn-primary:hover { background: var(--accent-hover); }
@@ -95,7 +114,6 @@
       background: var(--surface-color); border: 1px solid var(--border-color);
       padding: 18px; border-radius: 14px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 16px;
-      transition: transform 0.2s;
     }
     .question-content { flex: 1; }
     .question-text { font-size: 1.05rem; font-weight: 600; word-break: break-word; }
@@ -111,7 +129,6 @@
     .vote-count { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
     .vote-label { font-size: 0.72rem; font-weight: 600; }
 
-    /* أدوات الإشراف */
     .admin-actions { display: none; gap: 8px; margin-top: 10px; }
     body.admin-active .admin-actions { display: flex; }
     .btn-sm { border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: #fff; }
@@ -136,36 +153,59 @@
 </header>
 
 <div class="container">
-  <div class="hero-banner">
-    <div class="live-badge"><span class="live-dot"></span> أسئلة البث المباشر</div>
-    <h1 style="font-size: 1.5rem; margin-bottom: 6px;">شارك سؤالك أو صوّت للأسئلة المهمة</h1>
-    <p style="color: var(--text-secondary); font-size: 0.95rem;">
-      ابحث أولاً في الأسئلة الموجودة؛ إذا وجدت سؤالك اضغط <strong>"عندي نفس السؤال"</strong> ليصعد في الأعلى ويراه الشيخ أولاً.
+
+  <!-- لوحة تحكم الإشراف (تظهر بعد إدخال الباسورد) -->
+  <div class="admin-panel" id="adminPanel">
+    <h3 style="margin-bottom: 4px;">🎛️ لوحة تحكم البث المباشر</h3>
+    <p style="font-size: 0.9rem; color: var(--text-secondary);" id="adminStatusText">الحالة الحالية: جاري التحميل...</p>
+
+    <div class="admin-grid">
+      <button class="btn-primary" id="btnToggleLive" onclick="toggleLiveStatus()">🟢 فتح استقبال الأسئلة</button>
+      <button class="btn-primary" style="background: #475569;" onclick="clearAllQuestions()">🧹 مسح الأسئلة القديمة</button>
+    </div>
+  </div>
+
+  <!-- شاشة القفل (تظهر تلقائياً عند إغلاق البث) -->
+  <div class="locked-screen" id="lockedScreen">
+    <div class="locked-icon">🔒</div>
+    <h2 style="margin-bottom: 8px;">صفحة أسئلة البث المباشر مغلقة حالياً</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+      يُفتح هذا الرابط لاستقبال الأسئلة أثناء البث المباشر فقط.
     </p>
+    <a href="index.html" class="btn-outline" style="display: inline-block; padding: 10px 24px;">العودة للموقع الرئيسي</a>
   </div>
 
-  <div class="ask-card">
-    <textarea id="questionInput" rows="2" maxlength="250" placeholder="اكتب سؤالك هنا بوضوح واختصار (بحد أقصى 250 حرفاً)..."></textarea>
-    <button class="btn-primary" onclick="submitQuestion()">إرسال السؤال للقائمة</button>
-  </div>
+  <!-- محتوى الأسئلة النشط (يفتح تلقائياً عند تفعيل البث) -->
+  <div class="live-content" id="liveContent">
+    <div class="hero-banner">
+      <div class="live-badge" id="liveBadge"><span class="live-dot"></span> البث المباشر شغال الآن</div>
+      <h1 style="font-size: 1.5rem; margin-bottom: 6px;">شارك سؤالك أو صوّت للأسئلة المهمة</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        ابحث أولاً في الأسئلة الموجودة؛ إذا وجدت سؤالك اضغط <strong>"عندي نفس السؤال"</strong> ليصعد في الأعلى.
+      </p>
+    </div>
 
-  <div class="filter-bar">
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث بكلمة مفتاحية للتأكد من عدم تكرار سؤالك..." oninput="renderList()">
-    <div class="stats-pill" id="statsCount">0 سؤال نشط</div>
-  </div>
+    <div class="ask-card">
+      <textarea id="questionInput" rows="2" maxlength="250" placeholder="اكتب سؤالك هنا بوضوح واختصار (بحد أقصى 250 حرفاً)..."></textarea>
+      <button class="btn-primary" onclick="submitQuestion()">إرسال السؤال للقائمة</button>
+    </div>
 
-  <div id="questionsContainer">
-    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">جاري تحميل الأسئلة...</p>
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث بكلمة مفتاحية للتأكد من عدم تكرار سؤالك..." oninput="renderList()">
+      <div class="stats-pill" id="statsCount">0 سؤال نشط</div>
+    </div>
+
+    <div id="questionsContainer"></div>
   </div>
 
   <div class="footer-admin">
-    <span class="admin-link" onclick="toggleAdminMode()" id="adminToggleText">🔒 دخول المشرفين (للشيخ وفريق العمل)</span>
+    <span class="admin-link" onclick="toggleAdminMode()" id="adminToggleText">🔒 دخول المشرفين</span>
   </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, getDocs, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC7FKcGrsqA7S3ziKi9DFZloSjK8d9fUZ0",
@@ -179,31 +219,85 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const questionsRef = collection(db, "live_questions");
+  const statusDocRef = doc(db, "settings", "live_status");
 
   let questionsData = [];
+  let isLiveOpen = false;
+  let isAdmin = false;
   let votedQuestions = JSON.parse(localStorage.getItem("elghaleez_voted") || "[]");
 
-  // الاستماع اللحظي للأسئلة مرتبة بالأكثر تصويتاً
+  // مراقبة حالة البث لحظياً
+  onSnapshot(statusDocRef, (snap) => {
+    isLiveOpen = snap.exists() ? Boolean(snap.data().active) : false;
+    updateAccessControl();
+  });
+
+  function updateAccessControl() {
+    const lockedScreen = document.getElementById("lockedScreen");
+    const liveContent = document.getElementById("liveContent");
+    const adminStatusText = document.getElementById("adminStatusText");
+    const btnToggleLive = document.getElementById("btnToggleLive");
+    const liveBadge = document.getElementById("liveBadge");
+
+    // تحديث لوحة المشرف
+    if (isLiveOpen) {
+      adminStatusText.innerText = "الحالة الحالية: 🟢 الرابط مفتوح ويستقبل الأسئلة الآن";
+      btnToggleLive.innerText = "🔴 إغلاق الرابط وإيقاف الأسئلة";
+      btnToggleLive.style.background = "#ef4444";
+    } else {
+      adminStatusText.innerText = "الحالة الحالية: 🔴 الرابط مغلق (لا أحد يستطيع الكتابة)";
+      btnToggleLive.innerText = "🟢 فتح الرابط لاستقبال الأسئلة";
+      btnToggleLive.style.background = "#10b981";
+    }
+
+    // المشرف يرى المحتوى دائماً
+    if (isAdmin) {
+      lockedScreen.style.display = "none";
+      liveContent.style.display = "block";
+      liveBadge.innerHTML = isLiveOpen
+        ? `<span class="live-dot"></span> البث المباشر شغال الآن`
+        : "⚠️ وضع المعاينة للمشرف (الرابط مغلق عن الجمهور)";
+      return;
+    }
+
+    // الزوار: يفتح مع اللايف فقط ويُغلق بدونه
+    if (isLiveOpen) {
+      lockedScreen.style.display = "none";
+      liveContent.style.display = "block";
+      liveBadge.innerHTML = `<span class="live-dot"></span> البث المباشر شغال الآن`;
+    } else {
+      lockedScreen.style.display = "block";
+      liveContent.style.display = "none";
+    }
+  }
+
+  // تشغيل أو إيقاف الرابط من المشرف
+  window.toggleLiveStatus = async () => {
+    await setDoc(statusDocRef, { active: !isLiveOpen });
+  };
+
+  // تصفير الأسئلة قبل لايف جديد
+  window.clearAllQuestions = async () => {
+    if (!confirm("هل تريد مسح جميع الأسئلة القديمة للبدء من الصفر؟")) return;
+    const snapshot = await getDocs(questionsRef);
+    const deletePromises = snapshot.docs.map(d => deleteDoc(doc(db, "live_questions", d.id)));
+    await Promise.all(deletePromises);
+    alert("تم مسح جميع الأسئلة بنجاح.");
+  };
+
+  // الاستماع اللحظي للأسئلة
   const q = query(questionsRef, orderBy("votes", "desc"));
   onSnapshot(q, (snapshot) => {
     questionsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     renderList();
-  }, (error) => {
-    console.error("Firestore Error:", error);
-    document.getElementById("questionsContainer").innerHTML = 
-      `<p style="text-align:center; color:#ef4444;">حدث خطأ في الاتصال بقاعدة البيانات. تأكد من تفعيل Test Mode في Firestore.</p>`;
   });
 
-  // إرسال سؤال جديد
   window.submitQuestion = async () => {
+    if (!isLiveOpen && !isAdmin) return alert("البث مغلق حالياً.");
     const input = document.getElementById("questionInput");
     const text = input.value.trim();
-    if (text.length < 6) {
-      alert("من فضلك اكتب سؤالاً واضحاً لا يقل عن 6 أحرف.");
-      return;
-    }
+    if (text.length < 6) return alert("من فضلك اكتب سؤالاً واضحاً لا يقل عن 6 أحرف.");
 
-    // منع إرسال سؤال مكرر حرفياً
     const exactMatch = questionsData.find(item => !item.answered && item.text === text);
     if (exactMatch) {
       alert("هذا السؤال موجود بالفعل! تم التصويت له تلقائياً لرفعه في القائمة.");
@@ -229,21 +323,17 @@
     input.disabled = false;
   };
 
-  // التصويت على سؤال
   window.vote = async (id) => {
-    if (votedQuestions.includes(id)) {
-      alert("لقد قمت بالتصويت على هذا السؤال من قبل.");
-      return;
-    }
+    if (!isLiveOpen && !isAdmin) return alert("البث مغلق حالياً.");
+    if (votedQuestions.includes(id)) return alert("لقد قمت بالتصويت على هذا السؤال من قبل.");
+    
     votedQuestions.push(id);
     localStorage.setItem("elghaleez_voted", JSON.stringify(votedQuestions));
-    renderList(); // تحديث فوري للواجهة
+    renderList();
 
-    const docRef = doc(db, "live_questions", id);
-    await updateDoc(docRef, { votes: increment(1) });
+    await updateDoc(doc(db, "live_questions", id), { votes: increment(1) });
   };
 
-  // أوامر الإشراف
   window.markAsAnswered = async (id) => {
     await updateDoc(doc(db, "live_questions", id), { answered: true });
   };
@@ -254,25 +344,22 @@
     }
   };
 
-  // عرض القائمة والفلترة
   window.renderList = () => {
     const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
     const container = document.getElementById("questionsContainer");
     const activeQuestions = questionsData.filter(item => !item.answered);
     
     document.getElementById("statsCount").innerText = `${activeQuestions.length} سؤال نشط`;
-
     const filtered = activeQuestions.filter(item => item.text.toLowerCase().includes(keyword));
 
     if (filtered.length === 0) {
-      container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); padding:30px;">لا توجد أسئلة مطابقة حالياً.. اكتب سؤالك في الأعلى ليظهر للشيخ!</p>`;
+      container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); padding:30px;">لا توجد أسئلة مطابقة حالياً.. اكتب سؤالك في الأعلى!</p>`;
       return;
     }
 
     container.innerHTML = filtered.map(item => {
       const hasVoted = votedQuestions.includes(item.id);
       const timeStr = new Date(item.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      // حماية من حقن أكواد HTML
       const safeText = item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
       return `
@@ -295,23 +382,25 @@
     }).join("");
   };
 
-  // وضع الإشراف (كلمة المرور الافتراضية: 2026)
   window.toggleAdminMode = () => {
-    if (document.body.classList.contains("admin-active")) {
+    if (isAdmin) {
+      isAdmin = false;
       document.body.classList.remove("admin-active");
-      document.getElementById("adminToggleText").innerText = "🔒 دخول المشرفين (للشيخ وفريق العمل)";
+      document.getElementById("adminToggleText").innerText = "🔒 دخول المشرفين";
+      updateAccessControl();
       return;
     }
     const pin = prompt("أدخل رمز الإشراف:");
     if (pin === "2026") {
+      isAdmin = true;
       document.body.classList.add("admin-active");
       document.getElementById("adminToggleText").innerText = "🔓 الخروج من وضع الإشراف";
+      updateAccessControl();
     } else if (pin !== null) {
       alert("رمز الإشراف غير صحيح.");
     }
   };
 
-  // تبديل الثيم الليلي والنهاري
   window.toggleTheme = () => {
     const html = document.documentElement;
     const isDark = html.getAttribute("data-theme") === "dark";
