@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أسئلة البث المباشر - الشيخ محمد الغليظ</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --surface-color: #162032;
+      --surface-hover: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --border-color: #263348;
+      --danger: #ef4444;
+      --info: #3b82f6;
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --surface-color: #ffffff;
+      --surface-hover: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-primary); transition: 0.3s; line-height: 1.6; }
+
+    /* Sticky Header متناسق مع الموقع */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); font-weight: 800; font-size: 1.1rem; }
+    .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);
+      padding: 6px 14px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--surface-hover); }
+
+    .container { max-width: 760px; margin: 30px auto; padding: 0 16px; }
+
+    .hero-banner {
+      text-align: center; margin-bottom: 24px;
+      background: var(--surface-color); padding: 24px; border-radius: 16px;
+      border: 1px solid var(--border-color);
+    }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(239, 68, 68, 0.15); color: #ef4444;
+      padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .live-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .ask-card {
+      background: var(--surface-color); padding: 20px; border-radius: 16px;
+      border: 1px solid var(--border-color); margin-bottom: 24px;
+    }
+    textarea {
+      width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-color); color: var(--text-primary); font-size: 1rem; resize: vertical; margin-bottom: 12px;
+    }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .btn-primary {
+      width: 100%; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem;
+      border: none; padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-box {
+      flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 10px;
+      border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-primary); font-size: 0.95rem;
+    }
+    .stats-pill {
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; color: var(--text-secondary); display: flex; align-items: center;
+    }
+
+    .question-card {
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      padding: 18px; border-radius: 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      transition: transform 0.2s;
+    }
+    .question-content { flex: 1; }
+    .question-text { font-size: 1.05rem; font-weight: 600; word-break: break-word; }
+    .question-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; }
+
+    .vote-btn {
+      background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary);
+      min-width: 88px; padding: 10px 8px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; transition: 0.2s;
+    }
+    .vote-btn:hover { border-color: var(--accent); }
+    .vote-btn.voted { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .vote-count { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
+    .vote-label { font-size: 0.72rem; font-weight: 600; }
+
+    /* أدوات الإشراف */
+    .admin-actions { display: none; gap: 8px; margin-top: 10px; }
+    body.admin-active .admin-actions { display: flex; }
+    .btn-sm { border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-done { background: var(--info); }
+    .btn-del { background: var(--danger); }
+
+    .footer-admin { text-align: center; margin: 40px 0 20px; }
+    .admin-link { color: var(--text-secondary); font-size: 0.85rem; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">
+    <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+    <span>الشيخ محمد الغليظ</span>
+  </a>
+  <div class="nav-actions">
+    <a href="index.html" class="btn-outline">الرئيسية</a>
+    <button class="btn-outline" onclick="toggleTheme()" id="themeBtn">☀️ نهاري</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero-banner">
+    <div class="live-badge"><span class="live-dot"></span> أسئلة البث المباشر</div>
+    <h1 style="font-size: 1.5rem; margin-bottom: 6px;">شارك سؤالك أو صوّت للأسئلة المهمة</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+      ابحث أولاً في الأسئلة الموجودة؛ إذا وجدت سؤالك اضغط <strong>"عندي نفس السؤال"</strong> ليصعد في الأعلى ويراه الشيخ أولاً.
+    </p>
+  </div>
+
+  <div class="ask-card">
+    <textarea id="questionInput" rows="2" maxlength="250" placeholder="اكتب سؤالك هنا بوضوح واختصار (بحد أقصى 250 حرفاً)..."></textarea>
+    <button class="btn-primary" onclick="submitQuestion()">إرسال السؤال للقائمة</button>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث بكلمة مفتاحية للتأكد من عدم تكرار سؤالك..." oninput="renderList()">
+    <div class="stats-pill" id="statsCount">0 سؤال نشط</div>
+  </div>
+
+  <div id="questionsContainer">
+    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">جاري تحميل الأسئلة...</p>
+  </div>
+
+  <div class="footer-admin">
+    <span class="admin-link" onclick="toggleAdminMode()" id="adminToggleText">🔒 دخول المشرفين (للشيخ وفريق العمل)</span>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC7FKcGrsqA7S3ziKi9DFZloSjK8d9fUZ0",
+    authDomain: "elghaleez-live.firebaseapp.com",
+    projectId: "elghaleez-live",
+    storageBucket: "elghaleez-live.firebasestorage.app",
+    messagingSenderId: "654062193400",
+    appId: "1:654062193400:web:69924b2f56d2b702d3490d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const questionsRef = collection(db, "live_questions");
+
+  let questionsData = [];
+  let votedQuestions = JSON.parse(localStorage.getItem("elghaleez_voted") || "[]");
+
+  // الاستماع اللحظي للأسئلة مرتبة بالأكثر تصويتاً
+  const q = query(questionsRef, orderBy("votes", "desc"));
+  onSnapshot(q, (snapshot) => {
+    questionsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    renderList();
+  }, (error) => {
+    console.error("Firestore Error:", error);
+    document.getElementById("questionsContainer").innerHTML = 
+      `<p style="text-align:center; color:#ef4444;">حدث خطأ في الاتصال بقاعدة البيانات. تأكد من تفعيل Test Mode في Firestore.</p>`;
+  });
+
+  // إرسال سؤال جديد
+  window.submitQuestion = async () => {
+    const input = document.getElementById("questionInput");
+    const text = input.value.trim();
+    if (text.length < 6) {
+      alert("من فضلك اكتب سؤالاً واضحاً لا يقل عن 6 أحرف.");
+      return;
+    }
+
+    // منع إرسال سؤال مكرر حرفياً
+    const exactMatch = questionsData.find(item => !item.answered && item.text === text);
+    if (exactMatch) {
+      alert("هذا السؤال موجود بالفعل! تم التصويت له تلقائياً لرفعه في القائمة.");
+      if (!votedQuestions.includes(exactMatch.id)) vote(exactMatch.id);
+      input.value = "";
+      return;
+    }
+
+    input.disabled = true;
+    try {
+      const docRef = await addDoc(questionsRef, {
+        text: text,
+        votes: 1,
+        answered: false,
+        timestamp: Date.now()
+      });
+      votedQuestions.push(docRef.id);
+      localStorage.setItem("elghaleez_voted", JSON.stringify(votedQuestions));
+      input.value = "";
+    } catch (e) {
+      alert("تعذر إرسال السؤال، حاول مرة أخرى.");
+    }
+    input.disabled = false;
+  };
+
+  // التصويت على سؤال
+  window.vote = async (id) => {
+    if (votedQuestions.includes(id)) {
+      alert("لقد قمت بالتصويت على هذا السؤال من قبل.");
+      return;
+    }
+    votedQuestions.push(id);
+    localStorage.setItem("elghaleez_voted", JSON.stringify(votedQuestions));
+    renderList(); // تحديث فوري للواجهة
+
+    const docRef = doc(db, "live_questions", id);
+    await updateDoc(docRef, { votes: increment(1) });
+  };
+
+  // أوامر الإشراف
+  window.markAsAnswered = async (id) => {
+    await updateDoc(doc(db, "live_questions", id), { answered: true });
+  };
+
+  window.removeQuestion = async (id) => {
+    if (confirm("هل أنت متأكد من حذف هذا السؤال نهائياً؟")) {
+      await deleteDoc(doc(db, "live_questions", id));
+    }
+  };
+
+  // عرض القائمة والفلترة
+  window.renderList = () => {
+    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+    const container = document.getElementById("questionsContainer");
+    const activeQuestions = questionsData.filter(item => !item.answered);
+    
+    document.getElementById("statsCount").innerText = `${activeQuestions.length} سؤال نشط`;
+
+    const filtered = activeQuestions.filter(item => item.text.toLowerCase().includes(keyword));
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); padding:30px;">لا توجد أسئلة مطابقة حالياً.. اكتب سؤالك في الأعلى ليظهر للشيخ!</p>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const hasVoted = votedQuestions.includes(item.id);
+      const timeStr = new Date(item.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      // حماية من حقن أكواد HTML
+      const safeText = item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      return `
+        <div class="question-card">
+          <div class="question-content">
+            <div class="question-text">${safeText}</div>
+            <div class="question-meta">مُنذ ${timeStr}</div>
+            <div class="admin-actions">
+              <button class="btn-sm btn-done" onclick="markAsAnswered('${item.id}')">تمت الإجابة ✅</button>
+              <button class="btn-sm btn-del" onclick="removeQuestion('${item.id}')">حذف 🗑️</button>
+            </div>
+          </div>
+          <button class="vote-btn ${hasVoted ? 'voted' : ''}" onclick="vote('${item.id}')">
+            <span>▲</span>
+            <span class="vote-count">${item.votes}</span>
+            <span class="vote-label">${hasVoted ? 'تم التصويت' : 'عندي نفس السؤال'}</span>
+          </button>
+        </div>
+      `;
+    }).join("");
+  };
+
+  // وضع الإشراف (كلمة المرور الافتراضية: 2026)
+  window.toggleAdminMode = () => {
+    if (document.body.classList.contains("admin-active")) {
+      document.body.classList.remove("admin-active");
+      document.getElementById("adminToggleText").innerText = "🔒 دخول المشرفين (للشيخ وفريق العمل)";
+      return;
+    }
+    const pin = prompt("أدخل رمز الإشراف:");
+    if (pin === "2026") {
+      document.body.classList.add("admin-active");
+      document.getElementById("adminToggleText").innerText = "🔓 الخروج من وضع الإشراف";
+    } else if (pin !== null) {
+      alert("رمز الإشراف غير صحيح.");
+    }
+  };
+
+  // تبديل الثيم الليلي والنهاري
+  window.toggleTheme = () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").innerText = isDark ? "🌙 ليلي" : "☀️ نهاري";
+  };
+</script>
+
+</body>
+</html>
