@@ -57,6 +57,10 @@
     .admin-only-btn { display: none; }
     body.admin-active .admin-only-btn { display: inline-block; }
 
+    /* إخفاء صندوق كتابة السؤال والبانر في وضع المشرفين لتوفير المساحة */
+    body.admin-active .ask-card,
+    body.admin-active .hero-banner { display: none !important; }
+
     /* زر العودة للبث المباشر في الهيدر */
     .btn-back-live {
       display: none;
@@ -72,8 +76,6 @@
     .container { max-width: 800px; margin: 24px auto; padding: 0 16px; }
 
     /* وضع شاشة الشيخ */
-    body.sheikh-reader .hero-banner,
-    body.sheikh-reader .ask-card,
     body.sheikh-reader .filter-bar,
     body.sheikh-reader .category-pills { display: none !important; }
     body.sheikh-reader .question-text { font-size: 1.35rem; line-height: 1.75; }
@@ -273,7 +275,6 @@
   </a>
   <div class="nav-actions">
     <a href="#" id="headerBackLiveBtn" target="_blank" rel="noopener" class="btn-back-live">📺 العودة للبث المباشر</a>
-    <!-- يظهر هذا الزر فقط بعد دخول وضع المشرفين -->
     <button class="btn-outline admin-only-btn" onclick="toggleReaderMode()" id="readerBtn" style="border-color: var(--accent);">🖥️ شاشة الشيخ</button>
     <a href="index.html" class="btn-outline">الرئيسية</a>
     <button class="btn-outline" onclick="toggleTheme()" id="themeBtn">☀️ نهاري</button>
@@ -485,7 +486,6 @@
     if (isAdmin) {
       lockedScreen.style.display = "none";
       liveContent.style.display = "block";
-      askCard.style.display = "block";
       liveBadge.innerHTML = isLiveOpen
         ? `<span class="live-dot"></span> البث المباشر شغال الآن`
         : "⚠️ وضع المعاينة للمشرف (الرابط مغلق عن الجمهور)";
