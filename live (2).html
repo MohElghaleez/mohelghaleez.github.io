@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أسئلة البث المباشر - الشيخ محمد الغليظ</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --surface-color: #162032;
+      --surface-hover: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --border-color: #263348;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --warning: #f59e0b;
+      --tag-bg: rgba(16, 185, 129, 0.12);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --surface-color: #ffffff;
+      --surface-hover: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --border-color: #e2e8f0;
+      --tag-bg: rgba(5, 150, 105, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-primary); transition: 0.3s; line-height: 1.6; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); font-weight: 800; font-size: 1.1rem; }
+    .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);
+      padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--surface-hover); }
+
+    /* إخفاء زر شاشة الشيخ افتراضياً وإظهاره فقط في وضع المشرفين */
+    .admin-only-btn { display: none; }
+    body.admin-active .admin-only-btn { display: inline-block; }
+
+    /* إخفاء صندوق كتابة السؤال والبانر في وضع المشرفين لتوفير المساحة */
+    body.admin-active .ask-card,
+    body.admin-active .hero-banner { display: none !important; }
+
+    /* زر العودة للبث المباشر في الهيدر */
+    .btn-back-live {
+      display: none;
+      align-items: center; gap: 6px;
+      background: #ef4444; color: #fff; border: none;
+      padding: 7px 14px; border-radius: 8px; text-decoration: none;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+      transition: 0.2s;
+    }
+    .btn-back-live:hover { background: #dc2626; transform: translateY(-1px); }
+
+    /* مشغل البث المباشر داخل الصفحة */
+    .player-card {
+      display: none;
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      border-radius: 16px; overflow: hidden; margin-bottom: 16px;
+    }
+    .player-card.pinned { position: sticky; z-index: 90; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .player-frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    .player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .player-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap; padding: 8px 12px;
+    }
+    .player-hint { font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
+    .player-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    body.admin-active .player-card { display: none !important; }
+    .player-fallback {
+      display: none; text-align: center; padding: 28px 16px;
+      background: var(--bg-color); font-weight: 700;
+    }
+    .player-fallback p { color: var(--text-secondary); font-size: 0.9rem; margin: 6px 0 14px; font-weight: 600; }
+    .player-fallback a {
+      display: inline-block; background: #ef4444; color: #fff; text-decoration: none;
+      padding: 10px 20px; border-radius: 10px; font-weight: 800;
+    }
+
+    .container { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+
+    /* وضع شاشة الشيخ */
+    body.sheikh-reader .filter-bar,
+    body.sheikh-reader .category-pills { display: none !important; }
+    body.sheikh-reader .question-text { font-size: 1.35rem; line-height: 1.75; }
+    body.sheikh-reader .question-card { padding: 22px; border-width: 2px; }
+
+    /* لوحة تحكم المشرف */
+    .admin-panel {
+      display: none;
+      background: var(--surface-color); border: 2px solid var(--accent);
+      padding: 18px; border-radius: 16px; margin-bottom: 20px;
+    }
+    body.admin-active .admin-panel { display: block; }
+    .admin-url-row {
+      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .url-input {
+      flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border-color); background: var(--bg-color);
+      color: var(--text-primary); font-size: 0.9rem; direction: ltr;
+    }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    /* شاشة القفل */
+    .locked-screen {
+      text-align: center; background: var(--surface-color);
+      border: 1px solid var(--border-color); padding: 48px 24px; border-radius: 16px;
+    }
+    .locked-icon { font-size: 3rem; margin-bottom: 12px; }
+
+    .live-content { display: none; }
+    .hero-banner {
+      text-align: center; margin-bottom: 20px;
+      background: var(--surface-color); padding: 20px; border-radius: 16px;
+      border: 1px solid var(--border-color);
+    }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(239, 68, 68, 0.15); color: #ef4444;
+      padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .live-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* نموذج إرسال السؤال */
+    .ask-card {
+      background: var(--surface-color); padding: 20px; border-radius: 16px;
+      border: 1px solid var(--border-color); margin-bottom: 20px;
+    }
+    .ask-controls { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    select.cat-select {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-color); color: var(--text-primary); font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-color); color: var(--text-primary); font-size: 1rem; margin-bottom: 12px; resize: vertical;
+    }
+    textarea:focus, select.cat-select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    /* تنبيه الأسئلة المتشابهة */
+    .similar-alert {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--warning);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .similar-title { color: var(--warning); font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; }
+    .similar-item {
+      background: var(--bg-color); border: 1px solid var(--border-color);
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 6px;
+      font-size: 0.9rem; font-weight: 600;
+    }
+    .similar-note { font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px; }
+
+    /* رسالة تأكيد الإرسال مع زر العودة المباشر */
+    .sent-success-banner {
+      display: none;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-return-banner {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ef4444; color: #fff; text-decoration: none;
+      padding: 9px 18px; border-radius: 8px; font-size: 0.9rem; font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      width: 100%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.95rem;
+      border: none; padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* التبويبات */
+    .main-tabs {
+      display: flex; gap: 8px; margin-bottom: 14px;
+      background: var(--surface-color); padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text-secondary); font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    /* أزرار فلترة التصنيفات */
+    .category-pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border-color);
+      background: var(--surface-color); color: var(--text-secondary);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .pill-btn.active { background: var(--tag-bg); color: var(--accent); border-color: var(--accent); }
+
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-box {
+      flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 10px;
+      border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-primary); font-size: 0.95rem;
+    }
+    .stats-pill {
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; color: var(--text-secondary); display: flex; align-items: center;
+    }
+
+    /* بطاقة السؤال في الطابور */
+    .question-card {
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      padding: 16px 18px; border-radius: 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    }
+    .question-card.first-in-queue {
+      border: 2px solid var(--accent);
+      background: linear-gradient(to left, rgba(16, 185, 129, 0.06), var(--surface-color));
+    }
+    .question-card.answered-card { opacity: 0.85; border-right: 4px solid var(--info); }
+
+    .queue-number {
+      min-width: 38px; height: 38px; border-radius: 50%;
+      background: var(--bg-color); border: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: var(--accent); flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .first-in-queue .queue-number {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+
+    .question-content { flex: 1; }
+    .cat-badge {
+      display: inline-block; background: var(--tag-bg); color: var(--accent);
+      padding: 2px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .now-badge {
+      display: inline-block; background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; margin-right: 4px;
+    }
+    .answered-badge {
+      display: inline-block; background: rgba(59, 130, 246, 0.15); color: var(--info);
+      padding: 2px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; margin-right: 4px;
+    }
+    .question-text { font-size: 1.08rem; font-weight: 600; word-break: break-word; }
+    .question-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; }
+
+    .admin-actions { display: none; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    body.admin-active .admin-actions { display: flex; }
+    .btn-sm { border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-done { background: var(--info); }
+    .btn-reopen { background: #64748b; }
+    .btn-del { background: var(--danger); }
+
+    .btn-load-more {
+      width: 100%; background: var(--surface-color); border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 12px; border-radius: 12px; font-weight: 700;
+      cursor: pointer; margin-top: 8px; transition: 0.2s;
+    }
+    .btn-load-more:hover { background: var(--surface-hover); }
+
+    .footer-admin { text-align: center; margin: 40px 0 20px; }
+    .admin-link { color: var(--text-secondary); font-size: 0.85rem; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="brand">
+    <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+    <span>الشيخ محمد الغليظ</span>
+  </a>
+  <div class="nav-actions">
+    <a href="#" id="headerBackLiveBtn" target="_blank" rel="noopener" class="btn-back-live">📺 العودة للبث المباشر</a>
+    <button class="btn-outline admin-only-btn" onclick="toggleReaderMode()" id="readerBtn" style="border-color: var(--accent);">🖥️ شاشة الشيخ</button>
+    <a href="index.html" class="btn-outline">الرئيسية</a>
+    <button class="btn-outline" onclick="toggleTheme()" id="themeBtn">☀️ نهاري</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- لوحة تحكم الإشراف -->
+  <div class="admin-panel" id="adminPanel">
+    <h3 style="margin-bottom: 4px;">🎛️ لوحة تحكم طابور البث المباشر</h3>
+    <p style="font-size: 0.9rem; color: var(--text-secondary);" id="adminStatusText">الحالة الحالية: جاري التحميل...</p>
+
+    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;">
+      💡 عشان البث يظهر جوه الصفحة ضع رابط الفيديو نفسه (youtube.com/watch?v=... أو youtu.be/... أو youtube.com/live/...) وليس رابط القناة. وتأكد إن «السماح بالتضمين» شغال في إعدادات البث على يوتيوب.
+    </p>
+    <p id="embedStatus" style="font-size: 0.85rem; font-weight: 700; margin-top: 8px;"></p>
+    <div class="admin-url-row">
+      <input type="url" id="streamUrlInput" class="url-input" placeholder="ضع رابط البث المباشر هنا (YouTube أو Facebook)..." />
+      <button class="btn-primary" style="width: auto; padding: 10px 18px;" onclick="saveStreamUrl()">💾 حفظ رابط البث</button>
+    </div>
+
+    <div class="admin-grid">
+      <button class="btn-primary" id="btnToggleLive" onclick="toggleLiveStatus()">🟢 فتح الرابط لاستقبال الأسئلة</button>
+      <button class="btn-primary" id="btnToggleSubmissions" style="background: var(--warning); color: #000;" onclick="toggleSubmissionsLock()">⏸️ إيقاف استقبال أسئلة جديدة</button>
+      <button class="btn-primary" style="background: #475569;" onclick="clearAllQuestions()">🧹 تصفير الطابور لبث جديد</button>
+    </div>
+  </div>
+
+  <!-- شاشة القفل عند إغلاق البث -->
+  <div class="locked-screen" id="lockedScreen">
+    <div class="locked-icon">🔒</div>
+    <h2 style="margin-bottom: 8px;">صفحة أسئلة البث المباشر مغلقة حالياً</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+      يُفتح هذا الرابط لاستقبال الأسئلة أثناء البث المباشر فقط.
+    </p>
+    <a href="index.html" class="btn-outline" style="display: inline-block; padding: 10px 24px;">العودة للموقع الرئيسي</a>
+  </div>
+
+  <!-- محتوى الطابور النشط -->
+  <div class="live-content" id="liveContent">
+    <!-- البث المباشر داخل الصفحة: السائل يتابع ويسأل بدون ما يخرج من اللايف -->
+    <div class="player-card" id="playerCard">
+      <div class="player-frame" id="playerFrame"></div>
+      <div class="player-fallback" id="playerFallback">
+        <div>📺 البث شغال الآن على يوتيوب</div>
+        <p>مش هيظهر داخل الصفحة. افتحه من الزر، وارجع هنا لإرسال سؤالك.</p>
+        <a href="#" id="playerFallbackLink" target="_blank" rel="noopener">افتح البث المباشر ↗</a>
+      </div>
+      <div class="player-bar">
+        <span class="player-hint" id="playerHint">📺 البث شغال هنا — اكتب سؤالك وإنت بتتابع بدون ما تخرج</span>
+        <div class="player-actions">
+          <button type="button" class="btn-outline" id="pinPlayerBtn" onclick="togglePinPlayer()">📌 تثبيت</button>
+          <a href="#" id="playerOpenExternal" target="_blank" rel="noopener" class="btn-outline">فتح في يوتيوب ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-banner">
+      <div class="live-badge" id="liveBadge"><span class="live-dot"></span> البث المباشر شغال الآن</div>
+      <h1 style="font-size: 1.45rem; margin-bottom: 6px;">أرسل سؤالك للشيخ محمد الغليظ</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem;">
+        تُعرض الأسئلة على الشيخ بالترتيب الثابت؛ اكتب سؤالك مرة واحدة ثم ارجع لمتابعة الإجابة في البث المباشر.
+      </p>
+    </div>
+
+    <div class="sent-success-banner" id="sentSuccessBanner">
+      <div id="sentSuccessText">✅ تم تسجيل سؤالك في الطابور بنجاح! ارجع الآن لمتابعة البث المباشر لسماع إجابة الشيخ.</div>
+      <a href="#" id="bannerBackLiveBtn" target="_blank" rel="noopener" class="btn-return-banner" style="display: none;">📺 اضغط هنا للعودة للبث المباشر فوراً</a>
+    </div>
+
+    <div class="ask-card" id="askCard">
+      <div class="ask-controls">
+        <label for="questionCategory" style="font-weight: 700; font-size: 0.9rem;">تصنيف السؤال:</label>
+        <select id="questionCategory" class="cat-select">
+          <option value="تزكية">🌿 تزكية ورقائق</option>
+          <option value="فقه">📖 فقه وعبادات</option>
+          <option value="أسرة">🏠 مشاكل أسرية</option>
+          <option value="عام">💡 طلب علم وعام</option>
+        </select>
+      </div>
+
+      <textarea id="questionInput" rows="2" maxlength="250" oninput="checkSimilarQuestions()" placeholder="اكتب سؤالك هنا بوضوح واختصار..."></textarea>
+
+      <div class="similar-alert" id="similarAlertBox">
+        <div class="similar-title">⚠️ سؤالك مطروح بالفعل في الطابور أمام الشيخ:</div>
+        <div id="similarList"></div>
+        <div class="similar-note">
+          لا داعي لتكرار السؤال؛ ارجع للبث المباشر وسيرد الشيخ عليه في دوره بإذن الله.
+          <span id="similarBackLinkWrap" style="display: none;">
+            <a href="#" id="similarBackLiveBtn" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 800; margin-right: 6px;">📺 العودة للبث الآن ↗</a>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="submitBtn" onclick="submitQuestion()">إرسال السؤال للطابور</button>
+    </div>
+
+    <div class="main-tabs">
+      <button class="tab-btn active" id="tabActive" onclick="switchTab('active')">⏳ طابور الأسئلة (<span id="countActive">0</span>)</button>
+      <button class="tab-btn" id="tabAnswered" onclick="switchTab('answered')">✅ تمت الإجابة عليها (<span id="countAnswered">0</span>)</button>
+    </div>
+
+    <div class="category-pills" id="categoryPills">
+      <button class="pill-btn active" onclick="setCategoryFilter('all', this)">الكل</button>
+      <button class="pill-btn" onclick="setCategoryFilter('تزكية', this)">🌿 تزكية</button>
+      <button class="pill-btn" onclick="setCategoryFilter('فقه', this)">📖 فقه</button>
+      <button class="pill-btn" onclick="setCategoryFilter('أسرة', this)">🏠 أسرة</button>
+      <button class="pill-btn" onclick="setCategoryFilter('عام', this)">💡 عام</button>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث في الأسئلة الموجودة..." oninput="renderList()">
+      <div class="stats-pill" id="statsCount">0 سؤال</div>
+    </div>
+
+    <div id="questionsContainer"></div>
+    <button class="btn-load-more" id="loadMoreBtn" style="display: none;" onclick="toggleShowAllQueue()">عرض باقي الطابور بالكامل</button>
+  </div>
+
+  <div class="footer-admin">
+    <span class="admin-link" onclick="toggleAdminMode()" id="adminToggleText">🔒 دخول المشرفين</span>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC7FKcGrsqA7S3ziKi9DFZloSjK8d9fUZ0",
+    authDomain: "elghaleez-live.firebaseapp.com",
+    projectId: "elghaleez-live",
+    storageBucket: "elghaleez-live.firebasestorage.app",
+    messagingSenderId: "654062193400",
+    appId: "1:654062193400:web:69924b2f56d2b702d3490d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const questionsRef = collection(db, "live_questions");
+  const statusDocRef = doc(db, "settings", "live_status");
+
+  let questionsData = [];
+  let isLiveOpen = false;
+  let allowNewQuestions = true;
+  let currentStreamUrl = "";
+  let isAdmin = false;
+  let showAllQueue = false;
+  let currentTab = "active";
+  let currentCategory = "all";
+
+  const categoryLabels = {
+    "تزكية": "🌿 تزكية ورقائق",
+    "فقه": "📖 فقه وعبادات",
+    "أسرة": "🏠 مشاكل أسرية",
+    "عام": "💡 طلب علم وعام"
+  };
+
+  onSnapshot(statusDocRef, (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      isLiveOpen = Boolean(data.active);
+      allowNewQuestions = data.allowNew !== undefined ? Boolean(data.allowNew) : true;
+      currentStreamUrl = data.streamUrl || "";
+    } else {
+      isLiveOpen = false;
+      allowNewQuestions = true;
+      currentStreamUrl = "";
+    }
+    updateAccessControl();
+  });
+
+  // استخراج معرّف فيديو يوتيوب من أي صيغة رابط (watch / youtu.be / live / shorts / embed / studio)
+  function extractYouTubeId(url) {
+    try {
+      const u = new URL(url.trim());
+      const host = u.hostname.replace(/^(www|m|music|studio|gaming)\./, "");
+      const ok = (x) => /^[\w-]{11}$/.test(x || "");
+      if (host === "youtu.be") {
+        const id = u.pathname.slice(1).split("/")[0];
+        return ok(id) ? id : "";
+      }
+      if (host === "youtube.com" || host === "youtube-nocookie.com") {
+        const v = u.searchParams.get("v");
+        if (ok(v)) return v;
+        const m = u.pathname.match(/\/(?:live|embed|shorts|video|v)\/([\w-]{11})(?:[\/?]|$)/);
+        if (m) return m[1];
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  // تحويل رابط البث إلى رابط تضمين (YouTube / Facebook)
+  function getEmbedUrl(url) {
+    if (!url) return "";
+    const id = extractYouTubeId(url);
+    if (id) {
+      return `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+    }
+    try {
+      const host = new URL(url).hostname.replace(/^(www|m)\./, "");
+      if (host === "facebook.com" || host === "fb.watch") {
+        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`;
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  let lastEmbedSrc = "";
+  function updatePlayer() {
+    const card = document.getElementById("playerCard");
+    const frame = document.getElementById("playerFrame");
+    const fallback = document.getElementById("playerFallback");
+    const fallbackLink = document.getElementById("playerFallbackLink");
+    const hint = document.getElementById("playerHint");
+    const ext = document.getElementById("playerOpenExternal");
+    const status = document.getElementById("embedStatus");
+
+    const embed = getEmbedUrl(currentStreamUrl);
+
+    // سطر تشخيص للمشرف
+    if (status) {
+      status.innerText = !currentStreamUrl
+        ? "المشغل: ⚪ لا يوجد رابط بث محفوظ"
+        : embed
+          ? "المشغل: ✅ الرابط صالح وسيظهر البث للجمهور داخل الصفحة"
+          : "المشغل: ❌ الرابط غير صالح للتضمين — ضع رابط الفيديو نفسه (watch?v=... أو youtu.be/...)";
+    }
+
+    const hasUrl = isLiveOpen && currentStreamUrl.startsWith("http");
+    if (isAdmin || !hasUrl) {
+      card.style.display = "none";
+      if (lastEmbedSrc) { frame.innerHTML = ""; lastEmbedSrc = ""; }
+      return;
+    }
+
+    card.style.display = "block";
+    ext.href = currentStreamUrl;
+
+    if (!embed) {
+      // الرابط مش قابل للتضمين: نعرض زر صريح بدل ما يبقى مفيش حاجة
+      frame.style.display = "none";
+      frame.innerHTML = "";
+      lastEmbedSrc = "";
+      fallback.style.display = "block";
+      fallbackLink.href = currentStreamUrl;
+      hint.style.display = "none";
+      return;
+    }
+
+    fallback.style.display = "none";
+    hint.style.display = "";
+    frame.style.display = "block";
+    // لا نعيد تحميل المشغل إلا إذا تغيّر الرابط فعلاً، حتى لا ينقطع البث
+    if (embed !== lastEmbedSrc) {
+      frame.innerHTML = "";
+      const f = document.createElement("iframe");
+      f.src = embed;
+      f.title = "البث المباشر";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.appendChild(f);
+      lastEmbedSrc = embed;
+    }
+  }
+
+  window.togglePinPlayer = () => {
+    const card = document.getElementById("playerCard");
+    const btn = document.getElementById("pinPlayerBtn");
+    const pinned = card.classList.toggle("pinned");
+    card.style.top = pinned ? (document.querySelector("header").offsetHeight + 6) + "px" : "";
+    btn.innerText = pinned ? "📍 إلغاء التثبيت" : "📌 تثبيت";
+  };
+
+  function updateBackLiveButtons() {
+    const headerBtn = document.getElementById("headerBackLiveBtn");
+    const bannerBtn = document.getElementById("bannerBackLiveBtn");
+    const similarWrap = document.getElementById("similarBackLinkWrap");
+    const similarBtn = document.getElementById("similarBackLiveBtn");
+    const urlInput = document.getElementById("streamUrlInput");
+
+    if (urlInput && document.activeElement !== urlInput) {
+      urlInput.value = currentStreamUrl;
+    }
+
+    const hasEmbed = !isAdmin && getEmbedUrl(currentStreamUrl) !== "";
+    const hasValidUrl = isLiveOpen && currentStreamUrl.startsWith("http") && !hasEmbed;
+
+    const sentText = document.getElementById("sentSuccessText");
+    if (sentText) {
+      sentText.innerText = hasEmbed
+        ? "✅ تم تسجيل سؤالك في الطابور بنجاح! البث شغال في الأعلى — تابع إجابة الشيخ من نفس الصفحة."
+        : "✅ تم تسجيل سؤالك في الطابور بنجاح! ارجع الآن لمتابعة البث المباشر لسماع إجابة الشيخ.";
+    }
+
+    if (hasValidUrl) {
+      headerBtn.href = currentStreamUrl;
+      headerBtn.style.display = "inline-flex";
+
+      bannerBtn.href = currentStreamUrl;
+      bannerBtn.style.display = "inline-flex";
+
+      similarBtn.href = currentStreamUrl;
+      similarWrap.style.display = "inline";
+    } else {
+      headerBtn.style.display = "none";
+      bannerBtn.style.display = "none";
+      similarWrap.style.display = "none";
+    }
+  }
+
+  function updateAccessControl() {
+    const lockedScreen = document.getElementById("lockedScreen");
+    const liveContent = document.getElementById("liveContent");
+    const adminStatusText = document.getElementById("adminStatusText");
+    const btnToggleLive = document.getElementById("btnToggleLive");
+    const btnToggleSubmissions = document.getElementById("btnToggleSubmissions");
+    const liveBadge = document.getElementById("liveBadge");
+    const askCard = document.getElementById("askCard");
+
+    updateBackLiveButtons();
+    updatePlayer();
+
+    if (isLiveOpen) {
+      adminStatusText.innerText = allowNewQuestions
+        ? "الحالة: 🟢 البث مفتوح ويستقبل الأسئلة في الطابور"
+        : "الحالة: 🟡 تم إيقاف استقبال أسئلة جديدة (اكتفاء بالطابور الحالي)";
+      btnToggleLive.innerText = "🔴 إغلاق الرابط بالكامل";
+      btnToggleLive.style.background = "#ef4444";
+    } else {
+      adminStatusText.innerText = "الحالة: 🔴 الرابط مغلق عن الجميع";
+      btnToggleLive.innerText = "🟢 فتح الرابط للبث المباشر";
+      btnToggleLive.style.background = "#10b981";
+    }
+
+    btnToggleSubmissions.innerText = allowNewQuestions
+      ? "⏸️ إيقاف استقبال أسئلة جديدة"
+      : "▶️ إعادة فتح استقبال الأسئلة";
+
+    if (isAdmin) {
+      lockedScreen.style.display = "none";
+      liveContent.style.display = "block";
+      liveBadge.innerHTML = isLiveOpen
+        ? `<span class="live-dot"></span> البث المباشر شغال الآن`
+        : "⚠️ وضع المعاينة للمشرف (الرابط مغلق عن الجمهور)";
+      return;
+    }
+
+    if (isLiveOpen) {
+      lockedScreen.style.display = "none";
+      liveContent.style.display = "block";
+      askCard.style.display = allowNewQuestions ? "block" : "none";
+      liveBadge.innerHTML = allowNewQuestions
+        ? `<span class="live-dot"></span> البث المباشر شغال الآن`
+        : `<span class="live-dot"></span> اكتمل عدد الأسئلة لهذا البث — تابع الإجابات في الفيديو`;
+    } else {
+      lockedScreen.style.display = "block";
+      liveContent.style.display = "none";
+    }
+  }
+
+  window.saveStreamUrl = async () => {
+    const url = document.getElementById("streamUrlInput").value.trim();
+    if (url && !url.startsWith("http")) {
+      alert("من فضلك أدخل رابطاً صحيحاً يبدأ بـ https://");
+      return;
+    }
+    await setDoc(statusDocRef, {
+      active: isLiveOpen,
+      allowNew: allowNewQuestions,
+      streamUrl: url
+    });
+    alert(url ? "تم حفظ رابط البث وتفعيل زر العودة للجمهور!" : "تم مسح رابط البث وإخفاء الزر.");
+  };
+
+  window.toggleLiveStatus = async () => {
+    await setDoc(statusDocRef, {
+      active: !isLiveOpen,
+      allowNew: allowNewQuestions,
+      streamUrl: currentStreamUrl
+    });
+  };
+
+  window.toggleSubmissionsLock = async () => {
+    await setDoc(statusDocRef, {
+      active: isLiveOpen,
+      allowNew: !allowNewQuestions,
+      streamUrl: currentStreamUrl
+    });
+  };
+
+  window.clearAllQuestions = async () => {
+    if (!confirm("هل تريد مسح جميع الأسئلة من الطابور للبدء من الصفر؟")) return;
+    const snapshot = await getDocs(questionsRef);
+    const deletePromises = snapshot.docs.map(d => deleteDoc(doc(db, "live_questions", d.id)));
+    await Promise.all(deletePromises);
+    alert("تم تصفير الطابور بنجاح.");
+  };
+
+  const q = query(questionsRef, orderBy("timestamp", "asc"));
+  onSnapshot(q, (snapshot) => {
+    questionsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    renderList();
+    checkSimilarQuestions();
+  });
+
+  const stopWords = new Set(["في", "من", "على", "عن", "إلى", "هل", "ما", "ماذا", "كيف", "لماذا", "متى", "أين", "يا", "شيخ", "لو", "سمحت", "عايز", "اعرف", "حكم", "ايه", "إيه", "هو", "هي", "ان", "أن"]);
+
+  function extractKeywords(text) {
+    return text
+      .replace(/[؟?.,!،؛]/g, " ")
+      .split(/\s+/)
+      .map(w => w.replace(/^(ال|وال|بال|كال|فال|لل)/, ""))
+      .filter(w => w.length >= 3 && !stopWords.has(w));
+  }
+
+  window.checkSimilarQuestions = () => {
+    const rawInput = document.getElementById("questionInput").value.trim();
+    const alertBox = document.getElementById("similarAlertBox");
+    const similarList = document.getElementById("similarList");
+
+    if (rawInput.length < 5) {
+      alertBox.style.display = "none";
+      return;
+    }
+
+    const inputKeywords = extractKeywords(rawInput);
+    if (inputKeywords.length === 0) {
+      alertBox.style.display = "none";
+      return;
+    }
+
+    const activeQuestions = questionsData.filter(item => !item.answered);
+    const matches = activeQuestions
+      .map((item) => {
+        const queuePos = activeQuestions.findIndex(q => q.id === item.id) + 1;
+        const itemKeywords = extractKeywords(item.text);
+        const common = inputKeywords.filter(kw => itemKeywords.some(ik => ik.includes(kw) || kw.includes(ik)));
+        return { item, score: common.length, queuePos };
+      })
+      .filter(m => m.score >= 1)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+
+    if (matches.length === 0) {
+      alertBox.style.display = "none";
+      return;
+    }
+
+    alertBox.style.display = "block";
+    similarList.innerHTML = matches.map(({ item, queuePos }) => {
+      const safeText = item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `
+        <div class="similar-item">
+          <span style="color: var(--accent); font-weight: 800;">#${queuePos}</span> — ${safeText}
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.submitQuestion = async () => {
+    if (!isLiveOpen && !isAdmin) return alert("البث مغلق حالياً.");
+    if (!allowNewQuestions && !isAdmin) return alert("تم إيقاف استقبال الأسئلة الجديدة، تابع الإجابات في البث المباشر.");
+
+    const input = document.getElementById("questionInput");
+    const category = document.getElementById("questionCategory").value;
+    const text = input.value.trim();
+
+    if (text.length < 6) return alert("من فضلك اكتب سؤالاً واضحاً لا يقل عن 6 أحرف.");
+
+    const exactMatch = questionsData.find(item => !item.answered && item.text === text);
+    if (exactMatch) {
+      alert("هذا السؤال موجود بالفعل في الطابور! ارجع للبث المباشر لتسمع إجابة الشيخ عليه.");
+      input.value = "";
+      document.getElementById("similarAlertBox").style.display = "none";
+      return;
+    }
+
+    input.disabled = true;
+    try {
+      await addDoc(questionsRef, {
+        text: text,
+        category: category,
+        votes: 1,
+        answered: false,
+        timestamp: Date.now()
+      });
+      input.value = "";
+      document.getElementById("similarAlertBox").style.display = "none";
+      
+      const banner = document.getElementById("sentSuccessBanner");
+      banner.style.display = "block";
+      const playerCard = document.getElementById("playerCard");
+      (playerCard.style.display === "block" ? playerCard : banner)
+        .scrollIntoView({ behavior: "smooth", block: "start" });
+      
+      switchTab("active");
+    } catch (e) {
+      console.error(e);
+      alert("تعذر إرسال السؤال، تأكد من تحديث قواعد الأمان في Firebase.");
+    }
+    input.disabled = false;
+  };
+
+  window.toggleAnsweredStatus = async (id, state) => {
+    await updateDoc(doc(db, "live_questions", id), { answered: state });
+  };
+
+  window.removeQuestion = async (id) => {
+    if (confirm("هل أنت متأكد من حذف هذا السؤال من الطابور نهائياً؟")) {
+      await deleteDoc(doc(db, "live_questions", id));
+    }
+  };
+
+  window.switchTab = (tab) => {
+    currentTab = tab;
+    document.getElementById("tabActive").classList.toggle("active", tab === "active");
+    document.getElementById("tabAnswered").classList.toggle("active", tab === "answered");
+    renderList();
+  };
+
+  window.setCategoryFilter = (cat, btnElement) => {
+    currentCategory = cat;
+    document.querySelectorAll(".pill-btn").forEach(btn => btn.classList.remove("active"));
+    btnElement.classList.add("active");
+    renderList();
+  };
+
+  window.toggleShowAllQueue = () => {
+    showAllQueue = !showAllQueue;
+    renderList();
+  };
+
+  window.toggleReaderMode = () => {
+    const active = document.body.classList.toggle("sheikh-reader");
+    document.getElementById("readerBtn").innerText = active ? "↩️ الوضع العادي" : "🖥️ شاشة الشيخ";
+  };
+
+  window.renderList = () => {
+    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+    const container = document.getElementById("questionsContainer");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+    const activeAll = questionsData.filter(item => !item.answered);
+    const answeredAll = questionsData.filter(item => item.answered);
+
+    document.getElementById("countActive").innerText = activeAll.length;
+    document.getElementById("countAnswered").innerText = answeredAll.length;
+
+    const baseList = currentTab === "active" ? activeAll : answeredAll;
+
+    const filtered = baseList.filter(item => {
+      const itemCat = item.category || "عام";
+      const matchCat = currentCategory === "all" || itemCat === currentCategory;
+      const matchText = item.text.toLowerCase().includes(keyword);
+      return matchCat && matchText;
+    });
+
+    document.getElementById("statsCount").innerText = `${filtered.length} سؤال`;
+
+    if (filtered.length === 0) {
+      loadMoreBtn.style.display = "none";
+      container.innerHTML = currentTab === "active"
+        ? `<p style="text-align:center; color:var(--text-secondary); padding:30px;">الطابور فارغ حالياً.. اكتب سؤالك في الأعلى ليأخذ دوره!</p>`
+        : `<p style="text-align:center; color:var(--text-secondary); padding:30px;">لم يتم نقل أي أسئلة لقائمة المجابة بعد.</p>`;
+      return;
+    }
+
+    const QUEUE_LIMIT = 10;
+    const isSearching = keyword.length > 0;
+    const visibleList = (currentTab === "active" && !showAllQueue && !isSearching)
+      ? filtered.slice(0, QUEUE_LIMIT)
+      : filtered;
+
+    if (currentTab === "active" && !isSearching && filtered.length > QUEUE_LIMIT) {
+      loadMoreBtn.style.display = "block";
+      loadMoreBtn.innerText = showAllQueue
+        ? "🔼 طي القائمة وتثبيت أول 10 أسئلة فقط"
+        : `🔽 عرض باقي الطابور (${filtered.length - QUEUE_LIMIT} سؤال في الانتظار)`;
+    } else {
+      loadMoreBtn.style.display = "none";
+    }
+
+    container.innerHTML = visibleList.map((item, index) => {
+      const timeStr = new Date(item.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const safeText = item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const catBadge = categoryLabels[item.category] || "💡 طلب علم وعام";
+      const isFirst = !item.answered && index === 0;
+
+      return `
+        <div class="question-card ${item.answered ? 'answered-card' : (isFirst ? 'first-in-queue' : '')}">
+          ${!item.answered ? `<div class="queue-number">${index + 1}</div>` : ''}
+          <div class="question-content">
+            <div>
+              ${isFirst ? '<span class="now-badge">🎙️ الدور الحالي</span>' : ''}
+              <span class="cat-badge">${catBadge}</span>
+              ${item.answered ? '<span class="answered-badge">تمت الإجابة ✅</span>' : ''}
+            </div>
+            <div class="question-text">${safeText}</div>
+            <div class="question-meta">وقت الإرسال: ${timeStr}</div>
+            <div class="admin-actions">
+              ${!item.answered
+                ? `<button class="btn-sm btn-done" onclick="toggleAnsweredStatus('${item.id}', true)">تمت الإجابة ✅ (السؤال التالي)</button>`
+                : `<button class="btn-sm btn-reopen" onclick="toggleAnsweredStatus('${item.id}', false)">إعادة للطابور ↩️</button>`
+              }
+              <button class="btn-sm btn-del" onclick="removeQuestion('${item.id}')">حذف 🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.toggleAdminMode = () => {
+    if (isAdmin) {
+      isAdmin = false;
+      document.body.classList.remove("admin-active");
+      document.body.classList.remove("sheikh-reader");
+      document.getElementById("readerBtn").innerText = "🖥️ شاشة الشيخ";
+      document.getElementById("adminToggleText").innerText = "🔒 دخول المشرفين";
+      updateAccessControl();
+      return;
+    }
+    const pin = prompt("أدخل رمز الإشراف:");
+    if (pin === "2026") {
+      isAdmin = true;
+      document.body.classList.add("admin-active");
+      document.getElementById("adminToggleText").innerText = "🔓 الخروج من وضع الإشراف";
+      updateAccessControl();
+    } else if (pin !== null) {
+      alert("رمز الإشراف غير صحيح.");
+    }
+  };
+
+  window.toggleTheme = () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").innerText = isDark ? "🌙 ليلي" : "☀️ نهاري";
+  };
+</script>
+
+</body>
+</html>
