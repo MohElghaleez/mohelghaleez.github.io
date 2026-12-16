@@ -115,7 +115,49 @@
     body.admin-active .admin-panel { display: block; }
     .admin-url-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .url-input { flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); font-size: 16px; direction: ltr; }
+    .admin-msg-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+    .admin-msg-box input.msg-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); font-size: 16px; margin-bottom: 8px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    /* شريط رسالة الشيخ للجمهور */
+    .sheikh-broadcast {
+      display: none;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14));
+      border: 2px solid var(--info);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .broadcast-label {
+      display: inline-block;
+      background: var(--info);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .broadcast-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+      white-space: pre-line;
+    }
+    .broadcast-link {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--info);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .broadcast-link:hover { opacity: 0.92; }
 
     .locked-screen { text-align: center; background: var(--surface-color); border: 1px solid var(--border-color); padding: 48px 24px; border-radius: 16px; }
     .locked-icon { font-size: 3rem; margin-bottom: 12px; }
@@ -234,6 +276,17 @@
       <button class="btn-primary" style="width: auto; padding: 10px 18px;" onclick="saveStreamUrl()">💾 حفظ رابط البث</button>
     </div>
 
+    <!-- قسم إرسال رسالة أو رابط من الشيخ للجمهور -->
+    <div class="admin-msg-box">
+      <p style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--info);">📢 إرسال رسالة أو رابط للجمهور على الصفحة:</p>
+      <input type="text" id="adminBroadcastText" class="msg-input" maxlength="300" placeholder="اكتب رسالة من الشيخ للجمهور (مثلاً: رابط ملخص الدرس أو تنبيه مهم)..." />
+      <input type="url" id="adminBroadcastUrl" class="url-input" style="width: 100%; margin-bottom: 8px;" placeholder="رابط اختياري يظهر كزر تحت الرسالة (https://...)..." />
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-primary" style="flex: 1; background: var(--info);" onclick="saveBroadcast()">📢 نشر الرسالة للجمهور</button>
+        <button class="btn-primary" style="width: auto; background: #475569; padding: 10px 16px;" onclick="clearBroadcast()">✖️ إخفاء الرسالة</button>
+      </div>
+    </div>
+
     <div class="admin-grid">
       <button class="btn-primary" id="btnToggleLive" onclick="toggleLiveStatus()">🟢 فتح الرابط لاستقبال الأسئلة</button>
       <button class="btn-primary" id="btnToggleSubmissions" style="background: var(--warning); color: #000;" onclick="toggleSubmissionsLock()">⏸️ إيقاف استقبال أسئلة جديدة</button>
@@ -256,6 +309,13 @@
   </div>
 
   <div class="live-content" id="liveContent">
+    <!-- شريط رسالة الشيخ للجمهور -->
+    <div class="sheikh-broadcast" id="sheikhBroadcastBox" role="region" aria-label="رسالة من الشيخ">
+      <div class="broadcast-label">📢 رسالة من الشيخ محمد الغليظ</div>
+      <div class="broadcast-text" id="broadcastTextDisplay"></div>
+      <a href="#" id="broadcastLinkDisplay" target="_blank" rel="noopener" class="broadcast-link" style="display: none;">🔗 فتح الرابط المرفق ↗</a>
+    </div>
+
     <div class="player-card" id="playerCard">
       <div class="player-frame" id="playerFrame"></div>
       <div class="player-fallback" id="playerFallback">
@@ -351,12 +411,10 @@
   const $ = (id) => document.getElementById(id);
 
   /*PURE-START*/
-  // ===== دوال نقية (قابلة للاختبار بدون متصفح) =====
   const STOP = new Set(["في","من","علي","عن","الي","هل","ما","ماذا","كيف","لماذا","متي","اين","يا","شيخ","لو","سمحت","عايز","اعرف","حكم","ايه","هو","هي","ان","ممكن","ازاي","لا","فضيلتك","يعني","هذا","هذه","ده","دي","انا","عندي","اللي","الذي","التي","اذا","او","مع","بعد","قبل"]);
   const DUP_THRESHOLD = 0.8;
   const SIMILAR_THRESHOLD = 0.5;
 
-  // توحيد النص العربي: حذف التشكيل والتطويل، توحيد الألف والياء والتاء المربوطة، تحويل الأرقام الهندية
   function normalizeAr(s) {
     return String(s == null ? "" : s)
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -376,7 +434,7 @@
     const out = new Set();
     for (let w of normalizeAr(text).split(" ")) {
       const stripped = w.replace(/^(وال|بال|كال|فال|لل|ال)/, "");
-      if (stripped.length >= 3) w = stripped;   // لا نقصّ "الله" إلى "له"
+      if (stripped.length >= 3) w = stripped;
       if (w.length >= 3 && !STOP.has(w)) out.add(w);
     }
     return [...out];
@@ -387,7 +445,6 @@
     return Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a));
   }
 
-  // معامل Dice بين مجموعتي كلمات مفتاحية (0..1)
   function similarity(a, b) {
     if (normalizeAr(a) === normalizeAr(b) && normalizeAr(a) !== "") return 1;
     const A = keywords(a), B = keywords(b);
@@ -420,7 +477,6 @@
     return "";
   }
 
-  // يرجع {type, id?, src} أو null إن لم يكن الرابط قابلاً للتضمين
   function getEmbedInfo(url) {
     if (!url) return null;
     const id = extractYouTubeId(url);
@@ -442,7 +498,6 @@
   }
   /*PURE-END*/
 
-  // ===== تخزين محلي آمن =====
   const store = {
     getRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     setRaw(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -455,6 +510,8 @@
   let isLiveOpen = false;
   let allowNewQuestions = true;
   let currentStreamUrl = "";
+  let broadcastMsg = "";
+  let broadcastUrl = "";
   let isAdmin = false;
   let showAllQueue = false;
   let currentTab = "active";
@@ -476,7 +533,7 @@
                     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  // ===== حالة البث =====
+  // ===== حالة البث ورسالة الشيخ =====
   let statusLoaded = false;
   onSnapshot(statusDocRef, (snap) => {
     statusLoaded = true;
@@ -485,14 +542,42 @@
       isLiveOpen = Boolean(data.active);
       allowNewQuestions = data.allowNew !== undefined ? Boolean(data.allowNew) : true;
       currentStreamUrl = data.streamUrl || "";
+      broadcastMsg = typeof data.broadcastMsg === "string" ? data.broadcastMsg : "";
+      broadcastUrl = typeof data.broadcastUrl === "string" ? data.broadcastUrl : "";
     } else {
       isLiveOpen = false; allowNewQuestions = true; currentStreamUrl = "";
+      broadcastMsg = ""; broadcastUrl = "";
     }
     updateAccessControl();
   }, (err) => {
     console.error(err);
     if (!statusLoaded) $("loadingText").innerText = "تعذر الاتصال بالخادم. تأكد من الإنترنت ثم حدّث الصفحة.";
   });
+
+  function updateBroadcastUI() {
+    const box = $("sheikhBroadcastBox");
+    const textEl = $("broadcastTextDisplay");
+    const linkEl = $("broadcastLinkDisplay");
+    const adminText = $("adminBroadcastText");
+    const adminUrl = $("adminBroadcastUrl");
+
+    if (adminText && document.activeElement !== adminText) adminText.value = broadcastMsg;
+    if (adminUrl && document.activeElement !== adminUrl) adminUrl.value = broadcastUrl;
+
+    if (!isLiveOpen || (!broadcastMsg && !broadcastUrl)) {
+      box.style.display = "none";
+      return;
+    }
+
+    textEl.innerText = broadcastMsg || "رابط مرفق من الشيخ:";
+    if (broadcastUrl && /^https?:\/\//i.test(broadcastUrl)) {
+      linkEl.href = broadcastUrl;
+      linkEl.style.display = "inline-block";
+    } else {
+      linkEl.style.display = "none";
+    }
+    box.style.display = "block";
+  }
 
   // ===== المشغّل =====
   let embedKey = "";
@@ -547,7 +632,6 @@
     const frame = $("playerFrame");
     frame.innerHTML = "";
     if (info.type === "yt") {
-      // نستخدم YouTube IFrame API لاكتشاف حالة "التضمين غير مسموح" وإظهار زر بديل
       const holder = document.createElement("div");
       frame.appendChild(holder);
       try {
@@ -559,9 +643,7 @@
           events: { onError: () => { if (token === playerToken) showPlayerFallback(true); } }
         });
         return;
-      } catch (e) {
-        // الـ API محجوب أو بطيء: نرجع لـ iframe عادي
-      }
+      } catch (e) {}
     }
     mountPlainIframe(info.src, token);
   }
@@ -619,7 +701,6 @@
     $("pinPlayerBtn").innerText = pinned ? "📍 إلغاء التثبيت" : "📌 تثبيت";
   };
 
-  // ===== التحكم في الظهور =====
   function updateAccessControl() {
     if (!statusLoaded) return;
     $("loadingScreen").style.display = "none";
@@ -627,6 +708,7 @@
     const urlInput = $("streamUrlInput");
     if (urlInput && document.activeElement !== urlInput) urlInput.value = currentStreamUrl;
 
+    updateBroadcastUI();
     updatePlayer();
 
     const btnLive = $("btnToggleLive");
@@ -665,13 +747,30 @@
     updateUserTurnBanner();
   }
 
-  // ===== أوامر المشرف (تحتاج تسجيل دخول + قواعد Firestore) =====
+  // ===== أوامر المشرف =====
   window.saveStreamUrl = guard(async () => {
     const url = $("streamUrlInput").value.trim();
     if (url && !/^https?:\/\//i.test(url)) { alert("من فضلك أدخل رابطاً صحيحاً يبدأ بـ https://"); return; }
     await setDoc(statusDocRef, { streamUrl: url }, { merge: true });
     alert(url ? "تم حفظ رابط البث." : "تم مسح رابط البث.");
   });
+
+  window.saveBroadcast = guard(async () => {
+    const msg = $("adminBroadcastText").value.trim();
+    const url = $("adminBroadcastUrl").value.trim();
+    if (!msg && !url) { alert("اكتب رسالة أو ضع رابطاً قبل النشر."); return; }
+    if (url && !/^https?:\/\//i.test(url)) { alert("الرابط يجب أن يبدأ بـ https://"); return; }
+    await setDoc(statusDocRef, { broadcastMsg: msg, broadcastUrl: url }, { merge: true });
+    alert("تم نشر الرسالة للجمهور بنجاح.");
+  });
+
+  window.clearBroadcast = guard(async () => {
+    await setDoc(statusDocRef, { broadcastMsg: "", broadcastUrl: "" }, { merge: true });
+    $("adminBroadcastText").value = "";
+    $("adminBroadcastUrl").value = "";
+    alert("تم إخفاء الرسالة.");
+  });
+
   window.toggleLiveStatus = guard(async () => {
     await setDoc(statusDocRef, { active: !isLiveOpen }, { merge: true });
   });
@@ -742,7 +841,7 @@
   function findSimilar(text) {
     return questionsData
       .filter((x) => !x.answered)
-      .map((item, i, arr) => ({ item, score: similarity(text, item.text), pos: i + 1 }))
+      .map((item, i) => ({ item, score: similarity(text, item.text), pos: i + 1 }))
       .filter((m) => m.score >= SIMILAR_THRESHOLD)
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
@@ -790,7 +889,6 @@
     window.submitQuestion();
   };
 
-  // "عندي نفس السؤال": زيادة عدّاد بدل تكرار السؤال
   window.meToo = guard(async (id, fromBox) => {
     if (voted.has(id) || mine.has(id)) return;
     voted.add(id);
@@ -851,7 +949,6 @@
     const waitSec = Math.ceil((ASK_COOLDOWN_MS - (Date.now() - lastAt)) / 1000);
     if (waitSec > 0) return showFormMsg(`تم إرسال سؤالك قبل لحظات. انتظر ${waitSec} ثانية لو عايز ترسل سؤال آخر.`);
 
-    // منع التكرار: تطابق شبه تام مع سؤال موجود (بعد توحيد الحروف) إلا لو المستخدم أكد أن سؤاله مختلف
     const matches = findSimilar(text);
     if (matches.length && matches[0].score >= DUP_THRESHOLD && forcedNorm !== normalizeAr(text)) {
       checkSimilarQuestions();
@@ -866,7 +963,6 @@
     btn.innerText = "⏳ جاري الإرسال...";
 
     try {
-      // المعرّف يُولَّد محلياً، فلا يمكن أن يتحول الإرسال المعلّق إلى سؤالين
       const ref = doc(questionsRef);
       const sending = setDoc(ref, {
         text,
@@ -874,7 +970,7 @@
         category: "عام",
         votes: 1,
         answered: false,
-        timestamp: serverTimestamp()   // وقت الخادم: لا يتأثر بساعة جهاز السائل
+        timestamp: serverTimestamp()
       });
 
       const result = await Promise.race([
@@ -888,7 +984,6 @@
       store.setJSON("lastQ", ref.id);
 
       if (result === "TIMEOUT") {
-        // الكتابة محفوظة محلياً وستُرسل تلقائياً عند عودة الاتصال؛ لا نطلب إعادة الإرسال حتى لا يتكرر السؤال
         sending.catch(() => {
           mine.delete(ref.id);
           showFormMsg("تعذر تسجيل سؤالك على الخادم. اكتبه وأرسله مرة أخرى.");
@@ -938,7 +1033,7 @@
     const activeAll = questionsData.filter((x) => !x.answered);
     const answeredAll = questionsData.filter((x) => x.answered)
       .sort((a, b) => (b.answeredAt || b.timestamp) - (a.answeredAt || a.timestamp));
-    const posMap = new Map(activeAll.map((x, i) => [x.id, i + 1]));   // الترتيب الحقيقي حتى أثناء البحث
+    const posMap = new Map(activeAll.map((x, i) => [x.id, i + 1]));
 
     $("countActive").innerText = activeAll.length;
     $("countAnswered").innerText = answeredAll.length;
@@ -1006,7 +1101,7 @@
     }).join("");
   };
 
-  // ===== دخول المشرفين (Firebase Auth بدل رمز ظاهر في الكود) =====
+  // ===== دخول المشرفين =====
   onAuthStateChanged(auth, (user) => {
     isAdmin = !!user && !user.isAnonymous;
     document.body.classList.toggle("admin-active", isAdmin);
