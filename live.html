@@ -97,6 +97,81 @@
     .player-fallback p { color: var(--text-secondary); font-size: 0.9rem; margin: 6px 0 14px; font-weight: 600; }
     .player-fallback a { display: inline-block; background: #ef4444; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 10px; font-weight: 800; }
 
+    /* شريط رسالة الشيخ (تصميم مدمج وأنيق تحت الفيديو) */
+    .sheikh-broadcast {
+      display: none;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .broadcast-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .broadcast-body {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .broadcast-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--tag-bg);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .broadcast-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .broadcast-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+    .broadcast-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+      margin-top: 2px;
+    }
+    .broadcast-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.2s;
+    }
+    .broadcast-link:hover { background: var(--accent-hover); }
+    @media (max-width: 480px) {
+      .broadcast-link { width: 100%; }
+    }
+
     .container {
       max-width: 800px; margin: 24px auto; padding: 0 16px;
       padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -118,46 +193,6 @@
     .admin-msg-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
     .admin-msg-box input.msg-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); font-size: 16px; margin-bottom: 8px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
-
-    /* شريط رسالة الشيخ للجمهور */
-    .sheikh-broadcast {
-      display: none;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14));
-      border: 2px solid var(--info);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-    .broadcast-label {
-      display: inline-block;
-      background: var(--info);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 2px 12px;
-      border-radius: 99px;
-      margin-bottom: 8px;
-    }
-    .broadcast-text {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      word-break: break-word;
-      white-space: pre-line;
-    }
-    .broadcast-link {
-      display: inline-block;
-      margin-top: 10px;
-      background: var(--info);
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 800;
-    }
-    .broadcast-link:hover { opacity: 0.92; }
 
     .locked-screen { text-align: center; background: var(--surface-color); border: 1px solid var(--border-color); padding: 48px 24px; border-radius: 16px; }
     .locked-icon { font-size: 3rem; margin-bottom: 12px; }
@@ -278,12 +313,12 @@
 
     <!-- قسم إرسال رسالة أو رابط من الشيخ للجمهور -->
     <div class="admin-msg-box">
-      <p style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--info);">📢 إرسال رسالة أو رابط للجمهور على الصفحة:</p>
-      <input type="text" id="adminBroadcastText" class="msg-input" maxlength="300" placeholder="اكتب رسالة من الشيخ للجمهور (مثلاً: رابط ملخص الدرس أو تنبيه مهم)..." />
-      <input type="url" id="adminBroadcastUrl" class="url-input" style="width: 100%; margin-bottom: 8px;" placeholder="رابط اختياري يظهر كزر تحت الرسالة (https://...)..." />
+      <p style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--accent);">📢 رسالة أو رابط من الشيخ للجمهور:</p>
+      <input type="text" id="adminBroadcastText" class="msg-input" maxlength="300" placeholder="اكتب رسالة تظهر أسفل الفيديو للجميع (اختياري)..." />
+      <input type="url" id="adminBroadcastUrl" class="url-input" style="width: 100%; margin-bottom: 8px;" placeholder="رابط مرفق يظهر كزر (https://...) (اختياري)..." />
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-primary" style="flex: 1; background: var(--info);" onclick="saveBroadcast()">📢 نشر الرسالة للجمهور</button>
-        <button class="btn-primary" style="width: auto; background: #475569; padding: 10px 16px;" onclick="clearBroadcast()">✖️ إخفاء الرسالة</button>
+        <button class="btn-primary" style="flex: 1;" onclick="saveBroadcast()">📢 نشر للجمهور</button>
+        <button class="btn-primary" style="width: auto; background: #475569; padding: 10px 16px;" onclick="clearBroadcast()">✖️ إخفاء</button>
       </div>
     </div>
 
@@ -309,13 +344,7 @@
   </div>
 
   <div class="live-content" id="liveContent">
-    <!-- شريط رسالة الشيخ للجمهور -->
-    <div class="sheikh-broadcast" id="sheikhBroadcastBox" role="region" aria-label="رسالة من الشيخ">
-      <div class="broadcast-label">📢 رسالة من الشيخ محمد الغليظ</div>
-      <div class="broadcast-text" id="broadcastTextDisplay"></div>
-      <a href="#" id="broadcastLinkDisplay" target="_blank" rel="noopener" class="broadcast-link" style="display: none;">🔗 فتح الرابط المرفق ↗</a>
-    </div>
-
+    <!-- مشغّل البث أولاً -->
     <div class="player-card" id="playerCard">
       <div class="player-frame" id="playerFrame"></div>
       <div class="player-fallback" id="playerFallback">
@@ -329,6 +358,20 @@
           <button type="button" class="btn-outline" id="pinPlayerBtn" onclick="togglePinPlayer()">📌 تثبيت</button>
           <a href="#" id="playerOpenExternal" target="_blank" rel="noopener" class="btn-outline">فتح في يوتيوب ↗</a>
         </div>
+      </div>
+    </div>
+
+    <!-- رسالة الشيخ تحت الفيديو مباشرة بتصميم مدمج -->
+    <div class="sheikh-broadcast" id="sheikhBroadcastBox" role="region" aria-label="رسالة من الشيخ">
+      <div class="broadcast-row">
+        <div class="broadcast-body">
+          <div class="broadcast-icon" aria-hidden="true">📢</div>
+          <div class="broadcast-content">
+            <div class="broadcast-label">رسالة من الشيخ محمد الغليظ</div>
+            <div class="broadcast-text" id="broadcastTextDisplay"></div>
+          </div>
+        </div>
+        <a href="#" id="broadcastLinkDisplay" target="_blank" rel="noopener" class="broadcast-link" style="display: none;">فتح الرابط ↗</a>
       </div>
     </div>
 
@@ -569,10 +612,10 @@
       return;
     }
 
-    textEl.innerText = broadcastMsg || "رابط مرفق من الشيخ:";
+    textEl.innerText = broadcastMsg || "رابط مرفق من الشيخ";
     if (broadcastUrl && /^https?:\/\//i.test(broadcastUrl)) {
       linkEl.href = broadcastUrl;
-      linkEl.style.display = "inline-block";
+      linkEl.style.display = "inline-flex";
     } else {
       linkEl.style.display = "none";
     }
