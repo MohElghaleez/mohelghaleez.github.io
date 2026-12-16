@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="مكتبة شاملة لمؤلفات ودروس الشيخ محمد الغليظ - السلاسل العلمية ودورات أبجديات أونلاين وجدول المحاسبة" />
+  <meta name="theme-color" content="#0A0E17" />
+  <title>محمد الغليظ</title>
+
+  <link rel="icon" type="image/png" href="logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // تحديد الثيم قبل رسم الصفحة لتفادي الوميض (ويحترم تفضيل الجهاز لو لا يوجد اختيار محفوظ)
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-main: #0A0E17;
+      --bg-slate: #0F172A;
+      --hero-gradient: radial-gradient(circle at top right, #1E293B 0%, #0A0E17 100%);
+      --card-bg: #111827;
+      --card-border: #1F2937;
+      --text-white: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-gold: #D4AF37;
+      --search-bg: rgba(17, 24, 39, 0.6);
+      --search-border: rgba(148, 163, 184, 0.25);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --header-bg: rgba(10, 14, 23, 0.95);
+      --footer-bg: #070A12;
+      --badge-bg: rgba(10, 14, 23, 0.85);
+
+      --acc-container-bg: #0d1322;
+      --acc-card-bg: #1e101a;
+      --acc-card-border: #581c24;
+      --acc-card-active-bg: #064e3b;
+      --acc-card-active-border: #10b981;
+
+      --radius: 12px;
+      --radius-lg: 16px;
+      --header-h: 65px;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-main: #F8FAFC;
+      --bg-slate: #F1F5F9;
+      --hero-gradient: radial-gradient(circle at top right, #E2E8F0 0%, #F8FAFC 100%);
+      --card-bg: #FFFFFF;
+      --card-border: #E2E8F0;
+      --text-white: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-gold: #B48A16;
+      --search-bg: rgba(255, 255, 255, 0.85);
+      --search-border: rgba(203, 213, 225, 0.8);
+      --glass: rgba(15, 23, 42, 0.06);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --header-bg: rgba(248, 250, 252, 0.95);
+      --footer-bg: #E2E8F0;
+      --badge-bg: rgba(255, 255, 255, 0.9);
+
+      --acc-container-bg: #F1F5F9;
+      --acc-card-bg: #FEE2E2;
+      --acc-card-border: #FCA5A5;
+      --acc-card-active-bg: #D1FAE5;
+      --acc-card-active-border: #10B981;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: 'Tajawal', 'Readex Pro', system-ui, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-white);
+      line-height: 1.7;
+      min-height: 100vh;
+      direction: rtl;
+      text-align: right;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    /* ===== Header ===== */
+    .site-header {
+      position: fixed; top: 0; right: 0; left: 0; z-index: 1000;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+      padding-top: env(safe-area-inset-top, 0px);
+      transition: background-color 0.3s ease;
+    }
+    .header-inner {
+      max-width: 1400px; margin: 0 auto; padding: 10px 20px;
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+      display: flex; align-items: center; gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 800; font-size: 1.15rem; color: var(--text-white); }
+    .header-logo-img { height: 38px; width: auto; border-radius: 8px; background: #FFFFFF; padding: 3px 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+
+    .search-wrapper { flex: 1; max-width: 380px; position: relative; margin-inline-start: auto; }
+    .search-wrapper::before { content: "🔍"; position: absolute; top: 50%; right: 14px; transform: translateY(-50%); font-size: 0.88rem; opacity: 0.7; pointer-events: none; }
+    #searchInput {
+      width: 100%; padding: 9px 40px 9px 14px; border: 1px solid var(--search-border); border-radius: 999px;
+      font-family: inherit; font-size: 0.9rem; background: var(--search-bg); color: var(--text-white); transition: all 0.25s ease;
+    }
+    #searchInput:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; position: relative; flex-shrink: 0; }
+    .btn-action {
+      background: var(--glass); border: 1px solid var(--glass-border); color: var(--text-white);
+      padding: 8px 14px; min-height: 38px; border-radius: 999px; cursor: pointer; font-size: 0.82rem; font-weight: 700;
+      display: flex; align-items: center; gap: 5px; transition: all 0.2s ease; white-space: nowrap;
+    }
+    .btn-action:hover { border-color: var(--accent-gold); }
+    .btn-live { border-color: #EF4444; color: #EF4444; }
+    .btn-live .dot { width: 8px; height: 8px; border-radius: 50%; background: #EF4444; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .sheikh-social-menu {
+      display: none; position: absolute; top: calc(100% + 10px); left: 0; width: 240px;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius);
+      padding: 10px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4); z-index: 1005; animation: fadeIn 0.25s ease forwards;
+    }
+    .sheikh-social-wrapper.open .sheikh-social-menu { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ===== Hero ===== */
+    .hero { background: var(--hero-gradient); color: var(--text-white); position: relative; overflow: hidden; border-bottom: 1px solid var(--card-border); padding-top: var(--header-h); }
+    .hero-inner { max-width: 1400px; margin: 0 auto; padding: 40px 20px 48px; display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: center; }
+    .hero-content { max-width: 620px; }
+    .hero-header-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .hero-avatar-lg { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+    .hero-name { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .hero-subtitle { font-size: clamp(0.95rem, 1.8vw, 1.1rem); color: var(--text-secondary); margin-bottom: 18px; }
+
+    .abjadiyat-interactive-wrapper { position: relative; margin-bottom: 18px; max-width: 540px; }
+    .abjadiyat-compact-card {
+      width: 100%; text-align: right; color: inherit;
+      background: var(--glass); border: 1px solid var(--accent-gold); border-radius: var(--radius);
+      padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+      backdrop-filter: blur(8px); cursor: pointer; user-select: none; transition: all 0.25s ease;
+    }
+    .abjadiyat-logo-box { width: 42px; height: 42px; border-radius: 8px; overflow: hidden; background: #ffffff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 2px; }
+    .abjadiyat-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .abjadiyat-compact-text { flex: 1; }
+    .abjadiyat-compact-text h4 { font-size: 0.95rem; font-weight: 800; color: var(--accent-gold); line-height: 1.2; }
+    .abjadiyat-compact-text p { font-size: 0.78rem; color: var(--text-secondary); }
+    .abjadiyat-arrow-icon { font-size: 0.85rem; color: var(--accent-gold); transition: transform 0.3s ease; }
+    .abjadiyat-interactive-wrapper.open .abjadiyat-arrow-icon { transform: rotate(180deg); }
+
+    .abjadiyat-social-menu {
+      display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; padding: 12px;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: fadeIn 0.25s ease forwards;
+    }
+    .abjadiyat-interactive-wrapper.open .abjadiyat-social-menu { display: grid; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .social-link-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 38px;
+      background: var(--glass); border: 1px solid var(--glass-border); border-radius: 8px;
+      color: var(--text-white); font-size: 0.82rem; font-weight: 700; transition: all 0.2s ease;
+    }
+    .social-link-item:hover { border-color: var(--accent-gold); }
+    .social-link-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .hero-quote {
+      font-size: clamp(0.95rem, 2vw, 1.2rem); color: var(--accent-gold); font-weight: 700; line-height: 1.8;
+      padding: 14px 16px; background: var(--glass); border-right: 3px solid var(--accent-gold);
+      border-radius: 0 8px 8px 0; margin-bottom: 20px;
+    }
+
+    .achievement-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 14px 16px; max-width: 540px; }
+    .achievement-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; }
+    .achievement-progress-bg { width: 100%; height: 8px; background: rgba(128, 128, 128, 0.2); border-radius: 999px; overflow: hidden; }
+    .achievement-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-gold), #10B981); border-radius: 999px; transition: width 0.4s ease; }
+
+    .featured-card {
+      width: 340px; background: var(--card-bg); border-radius: var(--radius-lg); overflow: hidden;
+      border: 1.5px solid var(--accent-gold); box-shadow: 0 20px 50px rgba(212, 175, 55, 0.12);
+      position: relative; transition: transform 0.35s ease; display: block;
+    }
+    .featured-card:hover { transform: translateY(-4px); }
+    .featured-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+    .featured-media img { width: 100%; height: 100%; object-fit: cover; }
+    .featured-label { position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #D4AF37, #B48A16); color: #0A0E17; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+    .featured-body { padding: 18px; text-align: center; }
+    .featured-title { font-size: 1.15rem; font-weight: 800; color: var(--text-white); margin-bottom: 14px; line-height: 1.45; }
+    .cta-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--text-white); color: var(--bg-main); padding: 10px 24px; border-radius: 999px; font-weight: 800; font-size: 0.92rem; }
+
+    /* ===== Series ===== */
+    .main-section { max-width: 1400px; margin: 0 auto; padding: 40px 20px 60px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .section-title { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 900; color: var(--text-white); display: flex; align-items: center; gap: 10px; }
+    .section-title::before { content: ""; width: 4px; height: 28px; background: linear-gradient(to bottom, var(--accent-gold), var(--text-secondary)); border-radius: 4px; }
+    .results-info { color: var(--text-secondary); font-size: 0.9rem; }
+
+    .series-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .series-card { background: var(--card-bg); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--card-border); transition: transform 0.35s ease, border-color 0.35s ease; display: flex; flex-direction: column; position: relative; }
+    .series-card.watched::after { content: "✓ شوهدت"; position: absolute; bottom: 54px; left: 10px; background: #10B981; color: #FFF; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; z-index: 4; pointer-events: none; }
+    .series-card:hover { transform: translateY(-4px); border-color: var(--accent-gold); }
+    .card-link { display: block; }
+    .card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .share-icon {
+      position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--badge-bg); backdrop-filter: blur(8px); border: 1px solid var(--glass-border);
+      color: var(--text-white); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5;
+    }
+    .share-icon:hover { border-color: var(--accent-gold); }
+    .play-badge { position: absolute; top: 8px; right: 8px; background: var(--badge-bg); backdrop-filter: blur(4px); color: var(--text-white); padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--glass-border); z-index: 3; }
+    .card-title-bar { background: var(--card-bg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--card-border); }
+    .card-title { font-size: 1.02rem; font-weight: 800; color: var(--text-white); flex: 1; }
+    .card-link-icon { color: var(--accent-gold); }
+
+    .no-results { text-align: center; padding: 40px 20px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); margin-top: 20px; }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 2000;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-card-dashboard { background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-lg); max-width: 950px; width: 100%; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; padding: 24px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 14px; }
+    .modal-title { font-size: 1.3rem; font-weight: 800; color: var(--text-white); }
+    .modal-tools { display: flex; align-items: center; gap: 8px; }
+    .btn-reset { background: transparent; border: 1px solid var(--card-border); color: var(--text-secondary); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .btn-reset:hover { border-color: var(--accent-gold); color: var(--text-white); }
+    .close-modal { background: none; border: none; font-size: 1.8rem; line-height: 1; color: var(--text-secondary); cursor: pointer; width: 40px; height: 40px; }
+
+    .acc-progress-box { background: var(--acc-container-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+    .acc-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; }
+    .acc-percentage { font-size: 1.3rem; color: #EF4444; }
+    .acc-progress-bg { width: 100%; height: 10px; background: rgba(128, 128, 128, 0.2); border-radius: 999px; overflow: hidden; }
+    .acc-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #10B981); border-radius: 999px; transition: width 0.4s ease; }
+    .acc-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; }
+
+    .acc-category-group { background: var(--acc-container-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .acc-category-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: var(--text-white); }
+    .acc-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .acc-task-card {
+      background: var(--acc-card-bg); border: 1.5px solid var(--acc-card-border); border-radius: 12px; padding: 14px 10px;
+      text-align: center; cursor: pointer; user-select: none; color: var(--text-white);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80px;
+    }
+    .acc-task-card.active { background: var(--acc-card-active-bg) !important; border-color: var(--acc-card-active-border) !important; }
+    .acc-task-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--text-white); }
+    [data-theme="light"] .acc-task-card.active .acc-task-title { color: #064E3B; }
+    .acc-task-meta { display: flex; gap: 8px; align-items: center; font-size: 0.8rem; color: #60A5FA; font-weight: 800; }
+    [data-theme="light"] .acc-task-meta { color: #1D4ED8; }
+
+    .site-footer { background: var(--footer-bg); color: var(--text-secondary); padding: 32px 20px; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); text-align: center; border-top: 1px solid var(--card-border); }
+    .footer-divider { width: 50px; height: 2px; background: var(--accent-gold); margin: 14px auto; border-radius: 2px; }
+
+    .toast {
+      position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text-white); color: var(--bg-main); padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 3000; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .header-inner { flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
+      .logo { order: 1; }
+      .header-actions { order: 2; margin-inline-start: auto; }
+      .search-wrapper { order: 3; max-width: 100%; width: 100%; margin-top: 4px; margin-inline-start: 0; }
+      #searchInput { padding: 10px 42px 10px 16px; font-size: 16px; }
+      .series-grid { grid-template-columns: repeat(3, 1fr); }
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-header-brand { justify-content: center; }
+      .hero-quote, .achievement-card, .abjadiyat-interactive-wrapper { margin: 0 auto 18px; }
+      .hero-quote { text-align: right; }
+      .featured-card { margin: 0 auto; width: 100%; max-width: 380px; }
+      .acc-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .header-inner { padding: 10px 14px; gap: 10px; }
+      .logo { gap: 8px; font-size: 0.95rem; }
+      .header-logo-img { height: 34px; padding: 2px 4px; }
+      .btn-action { padding: 6px 12px; font-size: 0.78rem; }
+      .series-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .acc-cards-grid { grid-template-columns: 1fr; }
+      .abjadiyat-social-menu { grid-template-columns: 1fr; }
+      .modal-card-dashboard { padding: 16px; }
+    }
+    @media (max-width: 480px) {
+      .btn-action .lbl { display: none; }
+      .btn-live .lbl { display: inline; }
+      .btn-action { padding: 6px 12px; }
+    }
+    @media (max-width: 440px) {
+      .series-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="محمد الغليظ">
+        <img src="logo.png" alt="لوجو محمد الغليظ" class="header-logo-img" />
+        <span class="logo-text">محمد الغليظ</span>
+      </a>
+
+      <div class="header-actions">
+        <!-- يظهر تلقائياً فقط أثناء البث المباشر -->
+        <a class="btn-action btn-live hidden" id="liveBtn" href="live-questions.html">
+          <span class="dot" aria-hidden="true"></span><span class="lbl">بث مباشر</span>
+        </a>
+
+        <div class="sheikh-social-wrapper" id="sheikhSocialWrapper">
+          <button class="btn-action" id="sheikhSocialBtn" type="button" aria-label="تواصل" aria-expanded="false" aria-haspopup="true">
+            <span aria-hidden="true">🌐</span> <span class="lbl">تواصل</span>
+          </button>
+          <div class="sheikh-social-menu" id="sheikhSocialMenu"></div>
+        </div>
+
+        <button class="btn-action" id="openAccountabilityBtn" type="button" aria-label="المحاسبة">
+          <span aria-hidden="true">📋</span> <span class="lbl">المحاسبة</span>
+        </button>
+
+        <button class="btn-action" id="themeToggleBtn" type="button" aria-label="تغيير المظهر">
+          <span id="themeIcon" aria-hidden="true">🌙</span> <span class="lbl" id="themeText">الليل</span>
+        </button>
+      </div>
+
+      <div class="search-wrapper">
+        <input type="search" id="searchInput" placeholder="ابحث في السلاسل العلمية..." autocomplete="off" aria-label="بحث في السلاسل" />
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="ترحيب">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-header-brand">
+          <img src="sheikh_photo.png" alt="الشيخ محمد الغليظ" class="hero-avatar-lg" onerror="this.style.display='none'" />
+          <h1 class="hero-name">محمد الغليظ</h1>
+        </div>
+        <p class="hero-subtitle">مكتبة شاملة لمؤلفات ودروس الشيخ محمد الغليظ ودورات أبجديات</p>
+
+        <div class="abjadiyat-interactive-wrapper" id="abjadiyatWrapper">
+          <button class="abjadiyat-compact-card" id="abjadiyatBtn" type="button" aria-expanded="false" aria-haspopup="true">
+            <span class="abjadiyat-logo-box">
+              <img src="abjadiyat.jpg" alt="لوجو أبجديات" onerror="this.onerror=null;this.src='logo.png'" />
+            </span>
+            <span class="abjadiyat-compact-text">
+              <h4>دورات أبجديات أونلاين</h4>
+              <p>اضغط لمتابعة حسابات أبجديات الرسمية 🔗</p>
+            </span>
+            <span class="abjadiyat-arrow-icon" aria-hidden="true">▼</span>
+          </button>
+          <div class="abjadiyat-social-menu" id="abjadiyatMenu"></div>
+        </div>
+
+        <blockquote class="hero-quote">
+          "خطواتك هي الطريق إلى الجنة... فكن على صراط مستقيم..."
+        </blockquote>
+
+        <div class="achievement-card">
+          <div class="achievement-header">
+            <span>🏆 مستوى الإنجاز: <strong id="achievementTitle">طالب علم مبتدئ</strong></span>
+            <span><strong id="watchedCount">0</strong> / <strong id="totalSeriesCount">30</strong> سلسلة</span>
+          </div>
+          <div class="achievement-progress-bg">
+            <div class="achievement-progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- أحدث حلقة طويلة (تتحدث تلقائياً من RSS، وهذه القيم احتياطية لو فشل التحديث) -->
+      <a href="https://www.youtube.com/watch?v=XwyH4Y2JocI" target="_blank" rel="noopener noreferrer" class="featured-card" aria-label="شاهد أحدث حلقة">
+        <div class="featured-media">
+          <img src="https://i.ytimg.com/vi/XwyH4Y2JocI/hqdefault.jpg" alt="(32) سر صلاح الأبناء | سلسلة كلمات" loading="lazy" />
+          <span class="featured-label">🆕 نازل حديثاً</span>
+        </div>
+        <div class="featured-body">
+          <h2 class="featured-title">(32) سر صلاح الأبناء | سلسلة كلمات</h2>
+          <span class="cta-button">📖 شاهد الحلقة الآن</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <main class="main-section">
+    <div class="section-header">
+      <h2 class="section-title">السلاسل العلمية</h2>
+      <div class="results-info">
+        عرض <strong id="visibleCount">0</strong> من <strong id="totalCount">0</strong> سلسلة
+      </div>
+    </div>
+
+    <div class="series-grid" id="seriesGrid" role="list">
+      <noscript><p>يلزم تفعيل JavaScript لعرض السلاسل.</p></noscript>
+    </div>
+
+    <div class="no-results hidden" id="noResults">
+      <h3>لا توجد نتائج مطابقة</h3>
+      <p>لم نعثر على سلاسل تطابق بحثك. جرّب البحث بكلمة أخرى.</p>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="accountabilityModal" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
+    <div class="modal-card-dashboard">
+      <div class="modal-header">
+        <h3 class="modal-title" id="accModalTitle">📋 جدول المحاسبة اليومي</h3>
+        <div class="modal-tools">
+          <button class="btn-reset" id="resetAccBtn" type="button">↺ إعادة ضبط اليوم</button>
+          <button class="close-modal" id="closeAccountabilityBtn" type="button" aria-label="إغلاق">&times;</button>
+        </div>
+      </div>
+
+      <div class="acc-progress-box">
+        <div class="acc-progress-header">
+          <span class="acc-percentage" id="accProgressPercentage">0%</span>
+          <span>إجمالي التقدم اليومي</span>
+        </div>
+        <div class="acc-progress-bg">
+          <div class="acc-progress-fill" id="accProgressBarFill"></div>
+        </div>
+        <div class="acc-note">يبدأ الجدول من جديد تلقائياً كل يوم، وتُحفظ إنجازاتك على هذا الجهاز فقط.</div>
+      </div>
+
+      <div id="accountabilityDashboardApp"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-logo">📖 محمد الغليظ</div>
+      <div class="footer-divider"></div>
+      <p class="footer-text">نسأل الله أن ينفع بهذا العلم صاحبه وجميع المتعلمين.</p>
+      <p class="footer-copy">© <span id="year"></span> محمد الغليظ — جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ============================================================
+    // 0. Safe storage (لا ينهار لو التخزين معطّل أو القيمة تالفة)
+    // ============================================================
+    const safeStore = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      getJSON(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      setJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // ============================================================
+    // 1. Data
+    // ============================================================
+    const seriesData = [
+      { id: 17, title: "كلمات", ytId: "aDC8gZf9YpE", link: "https://www.youtube.com/watch?v=aDC8gZf9YpE&list=PLgqtKVxUxe2pzPJogmu7pKQATSI4eIBAb" },
+      { id: 18, title: "قصتنا (البدايات)", ytId: "bGttHH_u8IY", link: "https://www.youtube.com/watch?v=bGttHH_u8IY&list=PLTprZ3I7kEcc" },
+      { id: 7,  title: "الخطة 248", ytId: "hnIW6bN_pNE", link: "https://www.youtube.com/watch?v=hnIW6bN_pNE&list=PLgqtKVxUxe2o4lkPwnIB830yNZcfukLg2" },
+      { id: 5,  title: "خطوات وفرجات", ytId: "KmT-FN0aW90", link: "https://www.youtube.com/watch?v=KmT-FN0aW90&list=PLgqtKVxUxe2pVu8HKkGgr5WtnBvvCTrc" },
+      { id: 10, title: "قصتنا 3", ytId: "Nx0p8yW7PVY", link: "https://www.youtube.com/watch?v=Nx0p8yW7PVY&list=PLgqtKVxUxe2oZnebcOhZ2En0jbHFR4ax_" },
+      { id: 9,  title: "بين قوسين", ytId: "hFRhIt7s31M", link: "https://www.youtube.com/watch?v=hFRhIt7s31M&list=PLgqtKVxUxe2oraxfssCNCSQCN_Xq8Er_H" },
+      { id: 15, title: "لماذا لا ترى عيوبك", ytId: "izf4CTgMlVM", link: "https://www.youtube.com/watch?v=izf4CTgMlVM&list=PLgqtKVxUxe2qhizEM1XnEEAnWiFbc-rFR" },
+      { id: 4,  title: "قصتنا 2", ytId: "CDgCwvnKSf0", link: "https://www.youtube.com/watch?v=CDgCwvnKSf0&list=PLgqtKVxUxe2oh2GH5-1V-trgNXPofNhEu" },
+      { id: 12, title: "إرشادات البدايات", ytId: "k9s_qwlYWwI", link: "https://www.youtube.com/watch?v=k9s_qwlYWwI&list=PLgqtKVxUxe2pia8TM0INCvt9f8SCiYGdP" },
+      { id: 8,  title: "للكبار فقط", ytId: "E0X3SOP22xo", link: "https://www.youtube.com/watch?v=E0X3SOP22xo&list=PLgqtKVxUxe2r0HHEKx3OhZsmhv1ikf-Sf" },
+      { id: 16, title: "أدب الصحبة", ytId: "gwQ-QBNAIS8", link: "https://www.youtube.com/watch?v=gwQ-QBNAIS8&list=PLgqtKVxUxe2pNH2NC31_tQY2Iap3oRvqw" },
+      { id: 13, title: "بيت في رجل", ytId: "IPyQCjO_f5w", link: "https://www.youtube.com/watch?v=IPyQCjO_f5w&list=PLgqtKVxUxe2p7DyLYBoObaAEc5CsSfqZM" },
+      { id: 6,  title: "عاطف وعواطف", ytId: "7ccAnfeaPMI", link: "https://www.youtube.com/watch?v=7ccAnfeaPMI&list=PLgqtKVxUxe2qpel-4w_86GcoWTMmjxPc-" },
+      { id: 3,  title: "قصتنا 1", ytId: "XlWZO0hIdJg", link: "https://www.youtube.com/watch?v=XlWZO0hIdJg&list=PLgqtKVxUxe2qtBb9pBh2tlS-_8ahW7pbo" },
+      { id: 11, title: "من صومعة", ytId: "yMrbaelGEvQ", link: "https://www.youtube.com/watch?v=yMrbaelGEvQ&list=PLgqtKVxUxe2qEh4r4P3MZFLiRT1kjwGtf" },
+      { id: 14, title: "هذه أخلاقنا", ytId: "lOQmKtx48uE", link: "https://www.youtube.com/watch?v=lOQmKtx48uE&list=PLgqtKVxUxe2rlwiOjm2m4ancDGvbukEEF" },
+      { id: 2,  title: "اعرف ربك", ytId: "Gvyp9YW24fU", link: "https://www.youtube.com/watch?v=Gvyp9YW24fU&list=PLgqtKVxUxe2o2R94qDb1jEaPG9u0yygyf" },
+      { id: 1,  title: "اعرف نبيك", ytId: "IjVX6KcpQXw", link: "https://www.youtube.com/watch?v=IjVX6KcpQXw&list=PLgqtKVxUxe2oLTfZrTToJtdwZZdf3u4xt" },
+      { id: 19, title: "دروس متنوعة في مسجد", ytId: "C55PUEFj7sQ", link: "https://www.youtube.com/watch?v=C55PUEFj7sQ&list=PLgqtKVxUxe2qH855wI2B1_DG-zLMnU1-7" },
+      { id: 20, title: "مقتطفات", ytId: "8VBrs2Kdkh8", link: "https://www.youtube.com/watch?v=8VBrs2Kdkh8&list=PLgqtKVxUxe2rxRNSdVIlpEHqO269zFkoH" },
+      { id: 21, title: "برنامج إشاعة", ytId: "CxhllBJCe3Q", link: "https://www.youtube.com/watch?v=CxhllBJCe3Q&list=PLgqtKVxUxe2rQAkAOu_zXwYnGl_QIfgvc" },
+      { id: 22, title: "نصف جنة", ytId: "VXYNrLDV5Ok", link: "https://www.youtube.com/watch?v=VXYNrLDV5Ok&list=PLgqtKVxUxe2rjAGzEJidKWwvOxt37h4h4" },
+      { id: 23, title: "برنامج ترجمة", ytId: "IFur0q4tpOA", link: "https://www.youtube.com/watch?v=IFur0q4tpOA&list=PLgqtKVxUxe2oGUV7Gcxw3XbJFJIPiqjb5" },
+      { id: 24, title: "عالسكة", ytId: "SQ0iHr8zkwY", link: "https://www.youtube.com/watch?v=SQ0iHr8zkwY&list=PLgqtKVxUxe2okca_GGuw0lhSH9gqfm0Xi" },
+      { id: 25, title: "كتابك رمضان 1440", ytId: "vZ5UEB1E42s", link: "https://www.youtube.com/watch?v=vZ5UEB1E42s&list=PLgqtKVxUxe2qvIstyXOFumOVzbGXmmluJ" },
+      { id: 26, title: "كل يوم أية رمضان 1442", ytId: "tHvfqbfQuXg", link: "https://www.youtube.com/watch?v=tHvfqbfQuXg&list=PLgqtKVxUxe2qJODDwEX6LA3-euaMbQb7Y" },
+      { id: 27, title: "الخلاصة رمضان 1443", ytId: "LknQRxG4m48", link: "https://www.youtube.com/watch?v=LknQRxG4m48&list=PLgqtKVxUxe2qMuTpcOx6QzflCUtFy3_7e" },
+      { id: 28, title: "حج بقلبك", ytId: "pzBeVz9fmq4", link: "https://www.youtube.com/watch?v=pzBeVz9fmq4&list=PLgqtKVxUxe2rbWcX1Whqc369j0TUlnBzp" },
+      { id: 29, title: "كل يوم أية 1447", ytId: "J7H22epB4qA", link: "https://www.youtube.com/watch?v=J7H22epB4qA&list=PLgqtKVxUxe2q6TjHDXh1NIc-Xc2UNflfL" },
+      { id: 30, title: "برنامج عايشين 1436", ytId: "5t4N4km1qoA", link: "https://www.youtube.com/watch?v=5t4N4km1qoA&list=PLgqtKVxUxe2pfdFS1iYIMEqSkVgmdRx5E" }
+    ];
+
+    // معرّف قائمة التشغيل الصحيح = PL + 32 حرفاً. أي رابط غير مكتمل يتحول تلقائياً لرابط الفيديو نفسه بدل صفحة خطأ.
+    const PLAYLIST_RE = /^PL[\w-]{32}$/;
+    seriesData.forEach((s) => {
+      const m = s.link.match(/[?&]list=([\w-]+)/);
+      const list = m && PLAYLIST_RE.test(m[1]) ? m[1] : null;
+      s.isPlaylist = !!list;
+      s.url = `https://www.youtube.com/watch?v=${s.ytId}` + (list ? `&list=${list}` : "");
+    });
+
+    const SOCIAL_ICONS = {
+      facebook: { color: "#1877F2", path: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" },
+      instagram: { color: "#E4405F", path: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" },
+      tiktok: { color: "currentColor", path: "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.82.57-1.31 1.56-1.31 2.56.02 1.01.54 1.96 1.39 2.47.88.54 2 .57 2.92.11.96-.46 1.6-1.46 1.63-2.52.01-4.88.01-9.76.01-14.64z" },
+      telegram: { color: "#26A5E4", path: "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" },
+      soundcloud: { color: "#FF5500", path: "M1.175 12.225c-.048 0-.096.012-.138.036L0 12.873v5.619l1.037.612c.042.024.09.036.138.036.114 0 .207-.093.207-.207v-6.501c0-.114-.093-.207-.207-.207zm1.614-.804c-.054 0-.108.015-.156.045l-1.047.63v7.35l1.047.63c.048.03.102.045.156.045.129 0 .234-.105.234-.234v-8.232c0-.129-.105-.234-.234-.234zm1.614-.852c-.06 0-.12.018-.171.051l-1.032.645v9.102l1.032.645c.051.033.111.051.171.051.144 0 .261-.117.261-.261v-9.972c0-.144-.117-.261-.261-.261zm1.614-.738c-.066 0-.132.021-.186.06l-1.017.657v10.638l1.017.657c.054.039.12.06.186.06.159 0 .288-.129.288-.288V9.119c0-.159-.129-.288-.288-.288zm1.614-.804c-.072 0-.144.024-.201.066l-1.002.675v12.3l1.002.675c.057.042.129.066.201.066.174 0 .315-.141.315-.315V8.348c0-.174-.141-.315-.315-.315zm1.614-.993c-.078 0-.156.027-.219.075l-.987.696v14.346l.987.696c.063.048.141.075.219.075.189 0 .342-.153.342-.342V7.375c0-.189-.153-.342-.342-.342zm1.614.117c-.084 0-.168.03-.234.084l-.972.711v14.1l.972.711c.066.054.15.084.234.084.204 0 .369-.165.369-.369V7.126c0-.204-.165-.369-.369-.369zm1.614-1.284c-.09 0-.18.033-.249.093l-.957.729v16.746l.957.729c.069.06.159.093.249.093.219 0 .396-.177.396-.396V6.237c0-.219-.177-.396-.396-.396zm14.307 8.358c-.462-2.883-2.937-5.07-5.931-5.07-.63 0-1.233.1-1.8.285V4.689c0-.234-.189-.423-.423-.423-.096 0-.192.036-.264.099l-.942.747v18.729l.942.747c.072.063.168.099.264.099.234 0 .423-.189.423-.423v-4.467c.567.186 1.17.285 1.8.285 3.513 0 6.363-2.85 6.363-6.363 0-2.94-1.998-5.409-4.432-6.075z" },
+      twitter: { color: "#1DA1F2", path: "M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.936 9.936 0 0024 4.59z" }
+    };
+
+    const SHEIKH_SOCIAL = [
+      { icon: "facebook",   label: "Facebook",     href: "https://facebook.com/MohElghaleez" },
+      { icon: "instagram",  label: "Instagram",    href: "https://instagram.com/mohelghaleez" },
+      { icon: "tiktok",     label: "TikTok",       href: "https://tiktok.com/@moh_elghaleez" },
+      { icon: "telegram",   label: "Telegram",     href: "https://t.me/moh_elghaleez" },
+      { icon: "soundcloud", label: "SoundCloud",   href: "https://soundcloud.com/mohelghaleez" },
+      { icon: "twitter",    label: "Twitter / X",  href: "https://twitter.com/MohElghaleez" }
+    ];
+    const ABJD_SOCIAL = [
+      { icon: "facebook",  label: "Facebook",  href: "https://facebook.com/AbgdOnline" },
+      { icon: "instagram", label: "Instagram", href: "https://instagram.com/abgdonline" },
+      { icon: "tiktok",    label: "TikTok",    href: "https://tiktok.com/@abgdonline" },
+      { icon: "telegram",  label: "Telegram",  href: "https://t.me/AbgOnline" }
+    ];
+
+    const accountabilitySchema = [
+      { category: "الفجر", tasks: [
+        { id: "fajr_azkar_waking", title: "أذكار الاستيقاظ", points: 2 },
+        { id: "fajr_sunnah", title: "السنة القبلية", points: 2 },
+        { id: "fajr_jamaa", title: "الجماعة الأولى", points: 2 },
+        { id: "fajr_azkar_post", title: "أذكار بعد الصلاة", points: 2 },
+        { id: "fajr_sabah", title: "أذكار الصباح", points: 2 },
+        { id: "duha_4", title: "الضحى ٤ ركعات", points: 2 }
+      ]},
+      { category: "الظهر", tasks: [
+        { id: "dhuhr_sunnah_pre", title: "السنة القبلية ٤ ركعات", points: 2 },
+        { id: "dhuhr_jamaa", title: "الجماعة الأولى", points: 2 },
+        { id: "dhuhr_azkar_post", title: "أذكار بعد الصلاة", points: 2 },
+        { id: "dhuhr_sunnah_post", title: "السنة البعدية", points: 2 }
+      ]},
+      { category: "العصر", tasks: [
+        { id: "asr_jamaa", title: "الجماعة الأولى", points: 2 },
+        { id: "asr_azkar_post", title: "أذكار بعد الصلاة", points: 2 },
+        { id: "asr_masaa", title: "أذكار المساء", points: 2 }
+      ]},
+      { category: "المغرب", tasks: [
+        { id: "maghrib_jamaa", title: "الجماعة الأولى", points: 2 },
+        { id: "maghrib_azkar_post", title: "أذكار بعد الصلاة", points: 2 },
+        { id: "maghrib_sunnah_post", title: "السنة البعدية", points: 2 }
+      ]},
+      { category: "العشاء", tasks: [
+        { id: "isha_jamaa", title: "الجماعة الأولى", points: 2 },
+        { id: "isha_azkar_post", title: "أذكار بعد الصلاة", points: 2 },
+        { id: "isha_sunnah_post", title: "السنة البعدية", points: 2 }
+      ]},
+      { category: "قيام الليل والوتر", tasks: [
+        { id: "qiyam_2", title: "ركعتان قيام ليل", points: 4 },
+        { id: "qiyam_wirid", title: "الورد (ربعين)", points: 4 },
+        { id: "qiyam_witr", title: "الوتر", points: 1 }
+      ]},
+      { category: "القرآن والصيام", tasks: [
+        { id: "quran_half_page", title: "حفظ نصف صفحة", points: 2 },
+        { id: "quran_6_quarters", title: "قراءة ستة أرباع", points: 2 }
+      ]},
+      { category: "أذكار متنوعة", tasks: [
+        { id: "azkar_khalaa", title: "الخلاء", points: 2 },
+        { id: "azkar_clothes", title: "لبس الثوب وخلعه", points: 2 },
+        { id: "azkar_wudhu", title: "الوضوء", points: 2 },
+        { id: "azkar_home", title: "دخول المنزل والخروج", points: 2 },
+        { id: "azkar_masjid_enter", title: "المسجد دخول وخروج", points: 2 },
+        { id: "azkar_masjid_walk", title: "المشي إلى المسجد", points: 2 }
+      ]}
+    ];
+
+    // ============================================================
+    // 2. Accountability store (يتصفّر تلقائياً كل يوم)
+    // ============================================================
+    const ACC_KEY = 'accountability_daily_v2';
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    class AccountabilityStore {
+      constructor() { this.load(); }
+      load() {
+        const s = safeStore.getJSON(ACC_KEY, null);
+        this.state = (s && s.date === todayKey() && s.tasks && typeof s.tasks === 'object') ? s : { date: todayKey(), tasks: {} };
+      }
+      rollover() { if (this.state.date !== todayKey()) { this.state = { date: todayKey(), tasks: {} }; this.save(); } }
+      toggleTask(id) { this.state.tasks[id] = !this.state.tasks[id]; this.save(); return this.state.tasks[id]; }
+      isCompleted(id) { return !!this.state.tasks[id]; }
+      reset() { this.state = { date: todayKey(), tasks: {} }; this.save(); }
+      calculateMetrics(schema) {
+        let total = 0, earned = 0;
+        schema.forEach((c) => c.tasks.forEach((t) => { total += t.points; if (this.state.tasks[t.id]) earned += t.points; }));
+        return { earned, totalPossible: total, percentage: total > 0 ? Math.round((earned / total) * 100) : 0 };
+      }
+      save() { safeStore.setJSON(ACC_KEY, this.state); }
+    }
+    const accStore = new AccountabilityStore();
+
+    let watchedSeries = safeStore.getJSON('watchedSeries', []);
+    if (!Array.isArray(watchedSeries)) watchedSeries = [];
+
+    // ============================================================
+    // 3. DOM refs
+    // ============================================================
+    const grid = $('seriesGrid');
+    const searchInput = $('searchInput');
+    const modal = $('accountabilityModal');
+    const openModalBtn = $('openAccountabilityBtn');
+    const closeModalBtn = $('closeAccountabilityBtn');
+    const abjadiyatWrapper = $('abjadiyatWrapper');
+    const abjadiyatBtn = $('abjadiyatBtn');
+    const sheikhSocialWrapper = $('sheikhSocialWrapper');
+    const sheikhSocialBtn = $('sheikhSocialBtn');
+
+    // ============================================================
+    // 4. Layout: ارتفاع الهيدر الفعلي (يمنع تغطية الهيرو عند التفاف الأزرار)
+    // ============================================================
+    const headerEl = document.querySelector('.site-header');
+    const syncHeaderHeight = () => document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
+    if ('ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(headerEl);
+    window.addEventListener('resize', syncHeaderHeight);
+    window.addEventListener('load', syncHeaderHeight);
+    syncHeaderHeight();
+
+    // ============================================================
+    // 5. Social menus
+    // ============================================================
+    const socialHTML = (list) => list.map((s) => {
+      const ic = SOCIAL_ICONS[s.icon];
+      return `<a href="${s.href}" target="_blank" rel="noopener noreferrer" class="social-link-item">
+        <svg viewBox="0 0 24 24" fill="${ic.color}" aria-hidden="true"><path d="${ic.path}"/></svg>${s.label}</a>`;
+    }).join('');
+    $('sheikhSocialMenu').innerHTML = socialHTML(SHEIKH_SOCIAL);
+    $('abjadiyatMenu').innerHTML = socialHTML(ABJD_SOCIAL);
+
+    function setMenu(wrapper, btn, open) {
+      wrapper.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    const closeMenus = () => { setMenu(abjadiyatWrapper, abjadiyatBtn, false); setMenu(sheikhSocialWrapper, sheikhSocialBtn, false); };
+
+    abjadiyatBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !abjadiyatWrapper.classList.contains('open');
+      closeMenus();
+      setMenu(abjadiyatWrapper, abjadiyatBtn, willOpen);
+    });
+    sheikhSocialBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !sheikhSocialWrapper.classList.contains('open');
+      closeMenus();
+      setMenu(sheikhSocialWrapper, sheikhSocialBtn, willOpen);
+    });
+    document.addEventListener('click', (e) => {
+      if (!abjadiyatWrapper.contains(e.target)) setMenu(abjadiyatWrapper, abjadiyatBtn, false);
+      if (!sheikhSocialWrapper.contains(e.target)) setMenu(sheikhSocialWrapper, sheikhSocialBtn, false);
+    });
+
+    // ============================================================
+    // 6. Theme
+    // ============================================================
+    const updateThemeUI = (theme) => {
+      $('themeIcon').textContent = theme === 'light' ? '☀️' : '🌙';
+      $('themeText').textContent = theme === 'light' ? 'النهار' : 'الليل';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#0A0E17');
+    };
+    $('themeToggleBtn').addEventListener('click', () => {
+      const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      safeStore.set('theme', next);
+      updateThemeUI(next);
+    });
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'dark');
+
+    // ============================================================
+    // 7. Achievements
+    // ============================================================
+    const updateAchievements = () => {
+      const count = watchedSeries.length;
+      const total = seriesData.length;
+      $('watchedCount').textContent = count;
+      $('totalSeriesCount').textContent = total;
+      $('progressFill').style.width = `${Math.min(100, (count / total) * 100)}%`;
+      const t = $('achievementTitle');
+      if (count === 0) t.textContent = "طالب علم مبتدئ 📖";
+      else if (count <= 7) t.textContent = "مستمع مواظب 🌟";
+      else if (count <= 18) t.textContent = "جامع الفوائد 💡";
+      else t.textContent = "سفير المعرفة 👑";
+    };
+
+    const markAsWatched = (series, cardEl) => {
+      if (watchedSeries.includes(series.id)) return;
+      watchedSeries.push(series.id);
+      safeStore.setJSON('watchedSeries', watchedSeries);
+      cardEl.classList.add('watched');   // تحديث في مكانه بدون إعادة رسم (لا يقطع فتح الرابط ولا يمسح البحث)
+      updateAchievements();
+    };
+
+    // ============================================================
+    // 8. Series grid + search
+    // ============================================================
+    const normalizeArabic = (str) => String(str).toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و')
+      .replace(/\s+/g, ' ').trim();
+
+    async function shareSeries(series) {
+      try {
+        if (navigator.share) { await navigator.share({ title: series.title, url: series.url }); return; }
+        await navigator.clipboard.writeText(series.url);
+        showToast('تم نسخ رابط السلسلة بنجاح!');
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;   // المستخدم ألغى المشاركة
+        window.prompt('انسخ الرابط:', series.url);
+      }
+    }
+
+    const createSeriesCard = (series) => {
+      const card = document.createElement('article');
+      card.className = `series-card ${watchedSeries.includes(series.id) ? 'watched' : ''}`;
+      card.setAttribute('role', 'listitem');
+      card.innerHTML = `
+        <a href="${series.url}" target="_blank" rel="noopener noreferrer" class="card-link">
+          <div class="card-media">
+            <span class="play-badge">${series.isPlaylist ? 'قائمة تشغيل' : 'حلقة'}</span>
+            <img src="https://img.youtube.com/vi/${series.ytId}/hqdefault.jpg" alt="${series.title}" loading="lazy" />
+          </div>
+          <div class="card-title-bar">
+            <h3 class="card-title">${series.title}</h3>
+            <span class="card-link-icon" aria-hidden="true">▶</span>
+          </div>
+        </a>
+        <button class="share-icon" type="button" title="مشاركة" aria-label="مشاركة سلسلة ${series.title}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      `;
+      const link = card.querySelector('.card-link');
+      link.addEventListener('click', () => markAsWatched(series, card));
+      link.addEventListener('auxclick', () => markAsWatched(series, card));
+      card.querySelector('.share-icon').addEventListener('click', () => shareSeries(series));
+      return card;
+    };
+
+    let currentQuery = '';
+    const render = (items) => {
+      grid.innerHTML = '';
+      $('noResults').classList.toggle('hidden', items.length !== 0);
+      const fragment = document.createDocumentFragment();
+      items.forEach((item) => fragment.appendChild(createSeriesCard(item)));
+      grid.appendChild(fragment);
+      $('visibleCount').textContent = items.length;
+      $('totalCount').textContent = seriesData.length;
+    };
+    const applyFilter = () => render(currentQuery ? seriesData.filter((s) => normalizeArabic(s.title).includes(currentQuery)) : seriesData);
+    searchInput.addEventListener('input', (e) => { currentQuery = normalizeArabic(e.target.value); applyFilter(); });
+
+    // ============================================================
+    // 9. Accountability modal
+    // ============================================================
+    let lastFocus = null;
+    const updateAccProgressUI = () => {
+      const { percentage } = accStore.calculateMetrics(accountabilitySchema);
+      $('accProgressBarFill').style.width = `${percentage}%`;
+      const el = $('accProgressPercentage');
+      el.textContent = `${percentage}%`;
+      el.style.color = percentage > 50 ? '#10B981' : '#EF4444';
+    };
+
+    const renderAccountabilityDashboard = () => {
+      const app = $('accountabilityDashboardApp');
+      app.innerHTML = '';
+      accountabilitySchema.forEach((cat) => {
+        const group = document.createElement('div');
+        group.className = 'acc-category-group';
+        const title = document.createElement('h4');
+        title.className = 'acc-category-title';
+        title.textContent = cat.category;
+        group.appendChild(title);
+
+        const cards = document.createElement('div');
+        cards.className = 'acc-cards-grid';
+        cat.tasks.forEach((task) => {
+          const done = accStore.isCompleted(task.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `acc-task-card ${done ? 'active' : ''}`;
+          card.setAttribute('aria-pressed', String(done));
+          const t = document.createElement('div');
+          t.className = 'acc-task-title';
+          t.textContent = task.title;
+          const meta = document.createElement('div');
+          meta.className = 'acc-task-meta';
+          meta.textContent = task.points;
+          card.append(t, meta);
+          card.addEventListener('click', () => {
+            const now = accStore.toggleTask(task.id);
+            card.classList.toggle('active', now);
+            card.setAttribute('aria-pressed', String(now));
+            updateAccProgressUI();
+          });
+          cards.appendChild(card);
+        });
+        group.appendChild(cards);
+        app.appendChild(group);
+      });
+      updateAccProgressUI();
+    };
+
+    const openModal = () => {
+      lastFocus = document.activeElement;
+      accStore.rollover();
+      renderAccountabilityDashboard();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      closeModalBtn.focus();
+    };
+    const closeModal = () => {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    openModalBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    $('resetAccBtn').addEventListener('click', () => {
+      if (confirm('هل تريد مسح إنجازات اليوم والبدء من جديد؟')) { accStore.reset(); renderAccountabilityDashboard(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (modal.classList.contains('active')) closeModal();
+      closeMenus();
+    });
+
+    // ============================================================
+    // 10. أحدث حلقة طويلة (RSS عبر بروكسي، مع مهلة وتحقق من البيانات)
+    // ============================================================
+    const CHANNEL_HANDLE_URL = 'https://www.youtube.com/@mohelghaleez';
+    const proxied = (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`;
+
+    async function fetchProxy(url, ms = 8000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(proxied(url), { signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        return data.contents || '';
+      } finally { clearTimeout(timer); }
+    }
+
+    function applyLatestVideoToHeroOnly(video) {
+      const card = document.querySelector('.featured-card');
+      if (!card || !video || !/^[\w-]{11}$/.test(video.ytId) || !video.title) return;
+      card.href = `https://www.youtube.com/watch?v=${video.ytId}`;
+      card.setAttribute('aria-label', `شاهد ${video.title}`);
+      const img = card.querySelector('img');
+      img.src = `https://i.ytimg.com/vi/${video.ytId}/hqdefault.jpg`;
+      img.alt = video.title;
+      card.querySelector('.featured-title').textContent = video.title;
+    }
+
+    async function getChannelId() {
+      const saved = safeStore.get('mohelghaleez_channel_id');
+      if (saved && /^UC[\w-]{22}$/.test(saved)) return saved;
+      const html = await fetchProxy(CHANNEL_HANDLE_URL);
+      const m = html.match(/"channelId":"(UC[\w-]{22})"/) || html.match(/channel_id=(UC[\w-]{22})/);
+      if (!m) throw new Error('channel id not found');
+      safeStore.set('mohelghaleez_channel_id', m[1]);
+      return m[1];
+    }
+
+    async function fetchLatestSeriesVideo() {
+      try {
+        const cached = safeStore.getJSON('latest_yt_long_hero_v1', null);
+        if (cached && cached.video && Date.now() - cached.timestamp < 15 * 60 * 1000) {
+          applyLatestVideoToHeroOnly(cached.video);
+          return;
+        }
+        const channelId = await getChannelId();
+        // UULF = الفيديوهات الطويلة فقط (بدون Shorts)
+        const xml = await fetchProxy(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${channelId.slice(2)}`);
+        const doc = new DOMParser().parseFromString(xml, 'text/xml');
+        const entry = Array.from(doc.querySelectorAll('entry')).find((en) => {
+          const t = (en.querySelector('title')?.textContent || '').toLowerCase();
+          return !t.includes('#shorts') && !t.includes('#short');
+        });
+        if (!entry) return;
+        const ytId = entry.getElementsByTagName('yt:videoId')[0]?.textContent || entry.querySelector('id')?.textContent.split(':').pop();
+        const title = entry.querySelector('title')?.textContent;
+        if (ytId && title) {
+          const video = { ytId, title };
+          safeStore.setJSON('latest_yt_long_hero_v1', { timestamp: Date.now(), video });
+          applyLatestVideoToHeroOnly(video);
+        }
+      } catch (err) {
+        console.warn('تعذر التحديث التلقائي، تم الإبقاء على آخر حلقة محفوظة:', err);
+      }
+    }
+
+    // ============================================================
+    // 11. زر البث المباشر: يظهر فقط حين يفتح المشرف البث
+    // ============================================================
+    async function watchLiveStatus() {
+      try {
+        const v = '10.12.0';
+        const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+        const { getFirestore, doc, onSnapshot } = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        const app = initializeApp({
+          apiKey: "AIzaSyC7FKcGrsqA7S3ziKi9DFZloSjK8d9fUZ0",
+          authDomain: "elghaleez-live.firebaseapp.com",
+          projectId: "elghaleez-live",
+          storageBucket: "elghaleez-live.firebasestorage.app",
+          messagingSenderId: "654062193400",
+          appId: "1:654062193400:web:69924b2f56d2b702d3490d"
+        });
+        onSnapshot(doc(getFirestore(app), 'settings', 'live_status'), (snap) => {
+          const on = snap.exists() && Boolean(snap.data().active);
+          $('liveBtn').classList.toggle('hidden', !on);
+          syncHeaderHeight();
+        }, () => {});
+      } catch (e) { /* الموقع يعمل بشكل طبيعي بدون الزر */ }
+    }
+
+    // ============================================================
+    // 12. Boot
+    // ============================================================
+    $('year').textContent = new Date().getFullYear();
+    updateAchievements();
+    render(seriesData);
+    fetchLatestSeriesVideo();
+    watchLiveStatus();
+  </script>
+</body>
+</html>
